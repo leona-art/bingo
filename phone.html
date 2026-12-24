@@ -27,7 +27,7 @@ body.win{background:var(--red)}
 .w.new{animation:lamp .7s both;animation-delay:calc(var(--d)*.35s)}
 @keyframes lamp{0%{background:#25464e;box-shadow:none;transform:scale(1)}55%{transform:scale(1.45)}100%{transform:scale(1)}}
 .w.hot{outline:1.6cqi dashed var(--lamp);outline-offset:.4cqi}
-.w.line{background:#fff;box-shadow:0 0 0 2cqi var(--lamp),0 0 10cqi 4cqi #ffd45e;z-index:1}
+.w.roll{background:#fff!important;outline:1.8cqi solid var(--red);outline-offset:.3cqi;z-index:2}.w.line{background:#fff;box-shadow:0 0 0 2cqi var(--lamp),0 0 10cqi 4cqi #ffd45e;z-index:1}
 .plate{display:grid;place-items:center;margin:6cqi -7cqi 0;height:25cqi;background:#fffdf6;font-weight:900;line-height:1.1;border-bottom:3cqi solid #0002;padding:0 2cqi}
 .plate b{font-size:min(17cqi,calc(88cqi/var(--l)));white-space:nowrap;display:block}
 .plate input{width:100%;height:100%;border:0;background:none;text-align:center;font-weight:900;font-size:max(16px,13cqi);color:var(--ink)}
@@ -36,7 +36,7 @@ body.win{background:var(--red)}
 .tag.done{background:#2f8a78}.tag.seek{background:#fff;color:var(--ink);border-color:var(--ink)}
 .reach{position:absolute;left:50%;top:15cqi;transform:translateX(-50%);background:var(--ink);color:var(--lamp);font-weight:900;font-size:max(13px,9.5cqi);line-height:1.2;padding:.12em .6em;border-radius:99px;white-space:nowrap}
 .house.up .plate{background:var(--red);color:#fff}
-button.house:hover .plate{box-shadow:inset 0 0 0 2cqi var(--lamp)}
+.house.sel .plate{background:var(--lamp)}.house.sel{filter:drop-shadow(0 0 14px var(--lamp)) brightness(1.15)}button.house:hover .plate{box-shadow:inset 0 0 0 2cqi var(--lamp)}
 .house.dim{filter:brightness(.5) saturate(.5)}
 #app[data-ph=choice] #topic{font-size:clamp(26px,min(3.4vw,6.4vh),62px)}#app[data-ph=choice] #say,#app[data-ph=choice] #say+*{margin:0}#app[data-ph=choice] #village{width:min(100% - 32px,158vh)}#app[data-ph=setup] #village{width:min(100% - 32px,158vh)}#app[data-ph=choice] #cands button{min-height:clamp(84px,15vh,190px)}
 .grid{position:relative}.cols{position:absolute;inset:-2cqi;display:grid;grid-template-columns:repeat(4,1fr);gap:1cqi;z-index:3}
@@ -52,7 +52,8 @@ const K='party-bingo-me',ROOF=`<svg viewBox="0 0 200 54" preserveAspectRatio="no
 let me=null;try{me=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!me?.tok){me={tok:[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join(''),name:'',code:'',joined:false};keep()}
 function keep(){try{localStorage.setItem(K,JSON.stringify(me))}catch(e){}}
-let err='',want=false,v=null,ws=null,up=false,host=false,over=false,last=0,wait=300,shown='',lit='';
+const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.floor(Math.random()*i--);[a[i],a[j]]=[a[j],a[i]]}return a};const spin=(all,end,mark,done)=>{let i=0;const n=15,step=()=>{i++;mark(i>=n?end:mix(all).slice(0,end.length));if(i<n)setTimeout(step,55+i*i*1.1);else setTimeout(done,550)};step()};
+let lotOn='',err='',want=false,v=null,ws=null,up=false,host=false,over=false,last=0,wait=300,shown='',lit='';
 const send=m=>{if(ws?.readyState===1){ws.send(JSON.stringify({t:'act',m:{...m,k:v?.k}}));navigator.vibrate?.(20)}};
 function paint(){
  let k='',h='',s='',a='',home=false;const p=v?.ph,x=v||{};document.body.className='';
@@ -63,17 +64,17 @@ function paint(){
  else if(p==='full'){h='満員です';s='この部屋は8人までです'}
  else if(p==='setup'){k=san(x.name);h='参加できました';s=`いま${x.n}人。始まるまでお待ちください`}
  else{home=true;k=`${x.round}問目${x.dbl&&p!=='event'?'（あかり2倍）':''}`;h=x.topic;
-  if(p==='choice'){h=x.turn?'お題を1つ選んでください':`${san(x.who)}がお題を選んでいます`;if(x.turn)a=x.cands.map((c,i)=>`<button data-a="choice" data-i="${i}">${esc(c)}</button>`).join('')}
-  if(p==='ask'){s=x.turn?'当てはまりそうな人を1人指名':`${san(x.who)}が指名する人を考えています`;if(x.turn)a='<div class="two">'+x.others.map(o=>`<button data-a="guess" data-i="${o.p}">${esc(o.name)}</button>`).join('')+'</div>'}
-  if(p==='raise'){s=x.show?'モニターを見てください':x.named?`${san(x.who)}に指名されました！ 答えは？`:'あなたは当てはまりますか？';if(!x.show)a=`<div class="two"><button class="yes" data-a="ans" data-v="1" aria-pressed="${x.ans===true}">当てはまる</button><button data-a="ans" data-v="0" aria-pressed="${x.ans===false}">当てはまらない</button></div>`;if(x.ans!=null&&!x.show)s='答えました。締め切りまで変えられます'}
-  if(p==='pick'){s=x.mine?'あなただけ！ 列を1つ選んでください':`${san(x.solo)}だけ当てはまりました！`}
+  if(p==='choice'){h=x.roll?'お題を選ぶ人を抽選中':x.turn?'あなたが選ばれました！':`${san(x.who)}がお題を選んでいます`;s=x.turn?'お題を1つ選ぶか、自分で書いてください':'';if(x.turn)a=x.cands.map((c,i)=>`<button data-a="choice" data-i="${i}">${esc(c)}</button>`).join('')+`<form id="own"><label for="ot">自分で書く（40文字まで）</label><input id="ot" maxlength="40" autocomplete="off" enterkeyhint="send" placeholder="例: 今年、北海道に行った人"><button>これを出す</button><i hidden>${x.k}</i></form>`}
+  if(p==='raise'){s=x.show?x.ans?'当てはまる！ このあと抽選です':'今回はお休みです':'あなたは当てはまりますか？';if(!x.show)a=`<div class="two"><button class="yes" data-a="ans" data-v="1" aria-pressed="${x.ans===true}">当てはまる</button><button data-a="ans" data-v="0" aria-pressed="${x.ans===false}">当てはまらない</button></div>`;if(x.ans!=null&&!x.show)s='答えました。全員がそろうまで変えられます'}
+  if(x.lot&&x.lot.t.length)s='どの窓が開くかな？';
+  if(p==='pick'&&!x.lot){s=x.mine?'あなただけ！ 列を1つ選んでください':`${san(x.solo)}だけ当てはまりました！`}
   if(p==='result')s=x.news.length?`あかりが${x.news.length}つつきました！`:'今回はつきませんでした';
   if(p==='event'){k='ハプニング';h=x.ev[0];s=x.ev[1]}
   if(x.win){k='ビンゴ！';h=x.win==='me'?'4つ並びました！':x.win==='tie'?'同時にそろいました':'ビンゴが出ました';s='モニターを見てください'}
   if(p==='box'){k='最後の勝負';h=x.box?'箱を1つ選んでください':x.next?`${san(x.next)}が選んでいます`:'箱を開けます';s=x.box?'当たりは1つだけです':'モニターを見てください';a=x.box?'<div class="two">'+x.boxes.map((b,i)=>`<button data-a="box" data-i="${i}"${b!=null?' disabled':''}>${b!=null?esc(b):(i+1)+'番の箱'}</button>`).join('')+'</div>':''}
   if(p==='win'){k='';h=x.me?'プレゼントはあなたのものです！':`プレゼントは${san(x.winner)}`;s=x.me?'おめでとうございます！':'おめでとう！';if(x.me)document.body.className='win'}}
- if(a.includes('id="f"')&&$('f')&&!over){$('sub').textContent=s}else{$('kick').textContent=k;$('h').textContent=h;$('sub').textContent=s;if(shown!==a){$('acts').innerHTML=a;shown=a;const f=$('f');if(f){$('nm').value=me.name||'';f.onsubmit=e=>{e.preventDefault();const n=$('nm').value.trim(),c=$('cd').value.normalize('NFKC').replace(/\D/g,'');if(!n||c.length!==4){err=!n?'名前を入れてください':'合言葉は4つの数字です';paint();return}me.name=n;me.code=c;me.joined=false;keep();err='';want=true;over=false;v=null;const o=ws;ws=null;try{o?.close()}catch(x){}wait=300;document.activeElement?.blur();paint();open()}}}}
- if(home){const now=x.k+p+x.news.join(),fresh=lit!==now;lit=now;$('home').innerHTML=`<div class="house" style="--c:${x.c}"><span class="roof">${ROOF}</span>${x.bingo.length?'<span class="tag">ビンゴ！</span>':''}<span class="wall"><span class="grid">${x.b.map((o,i)=>`<span class="w${o?' on':''}${fresh&&x.news.includes(i)?' new':''}${x.bingo.includes(i)?' line':''}"></span>`).join('')}${p==='pick'&&x.mine?`<span class="cols">${x.cols.map((o,c)=>`<button data-a="col" data-i="${c}" aria-label="左から${c+1}列目"${o?'':' disabled'}>${c+1}</button>`).join('')}</span>`:''}</span><span class="plate"><b style="--l:${Math.max(3,[...x.name].length)}">${esc(x.name)}</b></span></span></div>`}else $('home').innerHTML='';
+ if(a.includes('id="f"')&&$('f')&&!over){$('sub').textContent=s}else{$('kick').textContent=k;$('h').textContent=h;$('sub').textContent=s;if(shown!==a){$('acts').innerHTML=a;shown=a;const g=$('own');if(g)g.onsubmit=e=>{e.preventDefault();const t=$('ot').value.trim();if(t){send({a:'own',text:t});$('ot').blur()}};const f=$('f');if(f){$('nm').value=me.name||'';f.onsubmit=e=>{e.preventDefault();const n=$('nm').value.trim(),c=$('cd').value.normalize('NFKC').replace(/\D/g,'');if(!n||c.length!==4){err=!n?'名前を入れてください':'合言葉は4つの数字です';paint();return}me.name=n;me.code=c;me.joined=false;keep();err='';want=true;over=false;v=null;const o=ws;ws=null;try{o?.close()}catch(x){}wait=300;document.activeElement?.blur();paint();open()}}}}
+ if(home&&x.lot&&x.lot.t.length&&lotOn===x.k){}else if(home){const now=x.k+p+x.news.join(),fresh=lit!==now;lit=now;$('home').innerHTML=`<div class="house" style="--c:${x.c}"><span class="roof">${ROOF}</span>${x.bingo.length?'<span class="tag">ビンゴ！</span>':''}<span class="wall"><span class="grid">${x.b.map((o,i)=>`<span class="w${o?' on':''}${fresh&&x.news.includes(i)?' new':''}${x.bingo.includes(i)?' line':''}"></span>`).join('')}${p==='pick'&&x.mine&&!x.lot?`<span class="cols">${x.cols.map((o,c)=>`<button data-a="col" data-i="${c}" aria-label="左から${c+1}列目"${o?'':' disabled'}>${c+1}</button>`).join('')}</span>`:''}</span><span class="plate"><b style="--l:${Math.max(3,[...x.name].length)}">${esc(x.name)}</b></span></span></div>`;lotOn='';if(x.lot&&x.lot.t.length){lotOn=x.k;const el=[...$('home').querySelectorAll('.w')];spin(x.lot.all,x.lot.t,q=>el.forEach((e,i)=>e.classList.toggle('roll',q.includes(i))),()=>{})}}else $('home').innerHTML='';
  $('net').hidden=over||want||!me.joined||(up&&host);$('net').textContent=up?'モニターの接続を待っています':'通信が切れました。つなぎ直しています'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const d=b.dataset;if(d.a==='back'){over=false;me.code='';keep();v=null;paint();return}if(d.a==='re'){v={ph:'new'};paint();return}if(d.a==='ans'){send({a:'ans',v:d.v==='1'});return}send({a:d.a,i:+d.i})});
 let timer=0;
