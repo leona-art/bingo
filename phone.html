@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><title>人探しビンゴ</title>
+<html lang="ja"><head><meta charset="utf-8"><title>BINGO</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
@@ -49,7 +49,7 @@ body.win{background:var(--red)}
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),san=n=>/(さん|くん|君|ちゃん|様|部長|課長|社長|専務|常務|係長|主任)$/.test(n)?n:n+'さん';
-const VER='f705d94cdd',fresher=v=>{if(!v||v===VER)return false;try{if(sessionStorage.getItem('party-bingo-ver')===v)return false;sessionStorage.setItem('party-bingo-ver',v)}catch(e){return false}location.reload();return true};
+const VER='44dcc1f98e',fresher=v=>{if(!v||v===VER)return false;try{if(sessionStorage.getItem('party-bingo-ver')===v)return false;sessionStorage.setItem('party-bingo-ver',v)}catch(e){return false}location.reload();return true};
 const K='party-bingo-me',ROOF=`<svg viewBox="0 0 200 54" preserveAspectRatio="none" aria-hidden="true"><path d="M148 6h20v30h-20z" fill="#7b3a33"/><path d="M144 2h28v8h-28z" fill="#fff"/><path d="M0 54 38 10h124l38 44z" fill="#4a2b2a"/><path d="M34 14Q38 4 50 4h100q12 0 16 10l22 26q-10 12-22 2-12 10-24 0-12 12-26 0-12 10-24 0-14 12-28 0-14 10-26 0-14 8-26-2z" fill="#fff"/></svg>`;
 let me=null;const get=s=>{try{return JSON.parse(s.getItem(K))}catch(e){return null}};
 // 同じブラウザの別のタブは、別の人として扱う。開き直したときは、そのタブの人のまま戻る
@@ -65,7 +65,7 @@ function paint(){
  let k='',h='',s='',a='',home=false;const p=v?.ph,x=v||{};document.body.className='';
  if(over){h='おしまい';a='<button data-a="back">もう一度参加</button>'}
  else if(want){h='接続中'}
- else if(!v||p==='new'){h='人探しビンゴ';s=err;a='<form id="f"><label for="nm">名前</label><input id="nm" maxlength="12" autocomplete="nickname"><label for="cd">合言葉</label><input id="cd" maxlength="8" inputmode="numeric" autocomplete="off" enterkeyhint="go"><button>参加</button></form>'}
+ else if(!v||p==='new'){h='BINGO';s=err;a='<form id="f"><label for="nm">名前</label><input id="nm" maxlength="12" autocomplete="nickname"><label for="cd">合言葉</label><input id="cd" maxlength="8" inputmode="numeric" autocomplete="off" enterkeyhint="go"><button>参加</button></form>'}
  else if(p==='late'){h='もう始まっています';a='<button data-a="re">入り直す</button>'}
  else if(p==='full'){h='満員です'}
  else if(p==='setup'){h=san(x.name);s='待ってね'}
