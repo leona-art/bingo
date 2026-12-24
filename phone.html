@@ -10,8 +10,8 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;border-ra
 button:disabled{opacity:.35}button:focus-visible,input:focus-visible{outline:4px solid var(--lamp);outline-offset:2px}[hidden]{display:none!important}
 main{min-height:100%;max-width:520px;margin:0 auto;padding:16px 16px 28px;display:grid;grid-template-rows:auto auto 1fr;gap:12px}
 #msg{text-align:center;display:grid;gap:4px}#kick{color:var(--lamp);font-weight:700}h1{margin:0;font-size:clamp(22px,7vw,32px);font-weight:900;line-height:1.25;text-wrap:balance;word-break:auto-phrase}
-#sub{margin:0;font-weight:700;text-wrap:balance}
-#acts{display:grid;gap:10px}#acts button{background:#fffdf6;color:var(--ink);font-size:20px;padding:10px 12px;line-height:1.35;text-wrap:balance;word-break:auto-phrase;border-bottom:5px solid #0003}#acts .yes{background:var(--red);color:#fff}#acts .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#acts .two button{min-height:76px}#acts .two [data-a=ans]{font-size:28px;min-height:96px;white-space:nowrap}#acts [aria-pressed=true]{box-shadow:0 0 0 5px var(--lamp)}
+#sub{margin:0;font-weight:900;font-size:22px;color:var(--lamp);text-wrap:balance}
+#acts{display:grid;gap:10px}#acts button{background:#fffdf6;color:var(--ink);font-size:20px;padding:10px 12px;line-height:1.35;text-wrap:balance;word-break:auto-phrase;border-bottom:5px solid #0003}#acts .yes{background:var(--red);color:#fff}#acts .re{background:none;color:#fff;border:0;min-height:44px;font-size:17px;text-decoration:underline}#acts .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}#acts .two button{min-height:76px}#acts .two [data-a=ans]{font-size:28px;min-height:96px;white-space:nowrap}#acts [aria-pressed=true]{box-shadow:0 0 0 5px var(--lamp)}
 #home{align-self:start;width:min(100%,38vh,320px);min-width:210px;margin:26px auto 0}#home .tag{font-size:22px}
 form{display:grid;gap:12px;background:var(--snow);color:var(--ink);padding:20px;border-radius:18px}form input{min-height:56px;font-size:22px;border:3px solid #b9cbc3;border-radius:12px;padding:0 14px;background:#fff;width:100%}#acts form button{background:var(--red);color:#fff;font-size:22px}form label{font-weight:900}
 #net{position:fixed;inset:auto 0 0;margin:0;background:var(--lamp);color:var(--ink);text-align:center;font-weight:900;padding:12px}
@@ -63,11 +63,11 @@ function paint(){
  else if(p==='late'){h='もう始まっています';a='<button data-a="re">入り直す</button>'}
  else if(p==='full'){h='満員です'}
  else if(p==='setup'){h=san(x.name);s='待ってね'}
- else{home=true;k=`${x.round}問目${x.dbl&&p!=='event'?'（あかり2倍）':''}`;h=x.topic;
+ else{home=true;k=x.prac?'練習':`${x.round}問目`;h=x.topic;
   if(p==='choice'){h=x.roll?'だれかな？':x.turn?'お題を選んで':`${san(x.who)}が選択中`;if(x.turn)a=x.cands.map((c,i)=>`<button data-a="choice" data-i="${i}">${esc(c)}</button>`).join('')+`<form id="own"><label for="ot">自分で書く</label><input id="ot" maxlength="40" autocomplete="off" enterkeyhint="send" placeholder="例: 今年、北海道に行った人"><button>送る</button><i hidden>${x.k}</i></form>`}
-  if(p==='raise'){s='';if(!x.show)a=`<div class="two"><button class="yes" data-a="ans" data-v="1" aria-pressed="${x.ans===true}">はい</button><button data-a="ans" data-v="0" aria-pressed="${x.ans===false}">いいえ</button></div>`;if(x.ans!=null&&!x.show)s='待ってね'}
-    if(p==='pick'&&!x.lot){s=x.mine?'好きな列をタップ':`${san(x.solo)}だけ！`}
-  if(p==='result')s=x.news.length?`あかり +${x.news.length}`:'';
+  if(p==='raise'){if(x.show)s=x.hit?'的中！':'はずれ';else if(x.ans==null){s='自分は？';a='<div class="two"><button class="yes" data-a="ans" data-v="1">はい</button><button data-a="ans" data-v="0">いいえ</button></div>'}else if(x.gs==null){s='だれだと思う？';a='<div class="two">'+x.others.map(o=>`<button data-a="guess" data-i="${o.p}">${esc(o.name)}</button>`).join('')+'<button data-a="guess" data-i="-1">だれもいない</button></div><button class="re" data-a="redo">戻る</button>'}else{s='待ってね';a='<button class="re" data-a="redo">直す</button>'}}
+    if(p==='pick'&&!x.lot){s=x.mine?'的中！ 好きな列をタップ':`${san(x.solo)}だけ的中！`}
+  if(p==='result')s=x.hit?'的中！':'はずれ';
   if(p==='event'){k='';h=x.ev[0]}
   if(x.win){k='';h=x.win==='tie'?'同時ビンゴ！':'ビンゴ！';s=''}
   if(p==='box'){k='';h=x.box?'どれにする？':x.next?`${san(x.next)}が選択中`:'せーの！';a=x.box?'<div class="two">'+x.boxes.map((b,i)=>`<button data-a="box" data-i="${i}"${b!=null?' disabled':''}>${b!=null?esc(b):(i+1)+'番の箱'}</button>`).join('')+'</div>':''}
