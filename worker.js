@@ -4,6 +4,8 @@ import { DurableObject } from 'cloudflare:workers';
 import monitor from './monitor.html';
 import phone from './phone.html';
 
+const VERSION = 'f705d94cdd'; // src/build.py が画面の中身から作る
+
 const page = (html) => new Response(html, { headers: {
   'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store',
   'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY',
@@ -81,21 +83,26 @@ export class Room extends DurableObject {
     if (!m || typeof m !== 'object') return;
     const me = this.who(ws), db = this.ctx.storage;
     if (m.t === 'host' && typeof m.key === 'string' && m.key.length >= 20 && me.can) {
+      if (!m.ver) { this.put(ws, { t: 'deny' }); return ws.close(4005, 'old'); } // 古い版のモニターには、開き直してもらう
       const key = await db.get('key');
       if (key && key !== m.key) { this.put(ws, { t: 'deny' }); return ws.close(4003, 'deny'); }
       if (!key) await db.put('key', m.key);
       await db.setAlarm(Date.now() + LIFE);
       for (const w of this.ctx.getWebSockets()) if (w !== ws && this.who(w).host) { w.serializeAttachment({}); this.put(w, { t: 'replaced' }); w.close(4000, 'replaced'); }
       ws.serializeAttachment({ can: true, host: true });
-      this.put(ws, { t: 'ok' });
+      this.put(ws, { t: 'ok', ver: VERSION });
       this.presence();
       for (const w of this.phones()) this.put(w, { t: 'host', up: true });
       return;
     }
     if (m.t === 'me' && /^[0-9a-f]{32}$/.test(m.tok) && !me.can) {
       if (!(await db.get('key'))) { this.put(ws, { t: 'gone' }); return ws.close(4004, 'gone'); }
+      if (!m.ver) { // 古い版の画面には、開き直すように出す
+        this.put(ws, { t: 'ok', host: true });
+        return this.put(ws, { t: 'v', v: { ph: 'result', k: '', round: '', topic: 'ページを開き直してください', name: '↻', c: '#c4433a', b: Array(16).fill(0), news: [], bingo: [] } });
+      }
       ws.serializeAttachment({ tok: m.tok });
-      this.put(ws, { t: 'ok', host: !!this.host(), v: await db.get('v:' + m.tok) });
+      this.put(ws, { t: 'ok', ver: VERSION, host: !!this.host(), v: await db.get('v:' + m.tok) });
       return this.presence();
     }
     if (me.tok && m.t === 'act' && raw.length < 500) {
