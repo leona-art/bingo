@@ -106,7 +106,7 @@ dialog button{background:#dbe6e0;padding:0 14px}dialog .red{background:var(--red
 <section id="stage"><div id="kick"></div><p id="topic"></p><p id="say" aria-live="polite"></p><div id="cands" hidden></div><div id="boxes" hidden></div></section>
 <section id="village" aria-label="みんなの家"></section>
 <section id="bar">
-<div id="prep"><div><ol><li>順番の人がお題を1つ選び、当てはまりそうな人を1人指名します。</li><li>「せーの」で、当てはまる人が手を挙げます。その人の家の窓に、あかりが1つつきます。指名が当たれば、選んだ人にも1つ。</li><li>あかりが縦、横、ななめに4つ並んだ人が、プレゼントをもらいます。</li></ol></div>
+<div id="prep"><div><ol><li>抽選で選ばれた人が、お題を選ぶか、自分で書きます。</li><li>当てはまる人は、抽選で窓にあかりが1つつきます。</li><li>あかりが縦、横、ななめに4つ並んだ人が、プレゼントをもらいます。</li></ol></div>
 <div><div class="ct"><button id="less">1人減らす</button><button id="more">1人増やす</button></div>
 <label><input type="checkbox" id="oPick">1人だけ当てはまったら、列を選べる</label>
 <label><input type="checkbox" id="oEv">3問ごとにハプニングを入れる</label></div></div>
@@ -2250,7 +2250,7 @@ function houses(){
  return S.b.map((b,h)=>{const p=S.seat[h],pk=S.ph==='pick'&&S.up[0]===p,won=bingo(b).flat(),near=won.length?[]:LINES.filter(l=>l.filter(i=>!b[i]).length===1).map(l=>l.find(i=>!b[i]));
  const cell=b.map((x,i)=>{const d=S.news.findIndex(n=>n[0]===h&&n[1]===i),c=`w${x?' on':''}${d>=0&&fresh?' new':''}${near.includes(i)?' hot':''}${won.includes(i)?' line':''}`;return `<span class="${c}" style="--d:${Math.max(d,0)}"></span>`}).join('')+(pk?`<span class="cols">${ROW.map(c=>`<button data-w="${c}" aria-label="左から${c+1}列目"${colOpen(b,c).length?'':' disabled'}>${c+1}</button>`).join('')}</span>`:'');
  const hid=net&&S.ph==='raise'&&!S.show,up=!hid&&(S.ph==='raise'||S.ph==='pick')&&S.up.includes(p);
- const tag=won.length?'<span class="tag">ビンゴ！</span>':up?'<span class="tag">はい！</span>':hid&&S.ans[p]!=null?'<span class="tag done">回答ずみ</span>':S.ph==='raise'&&S.guess===p?'<span class="tag seek">指名</span>':!rolling?.who&&['choice','ask','raise'].includes(S.ph)&&S.seeker===p?`<span class="tag seek">${S.ph==='choice'?'お題を選ぶ人':'出題'}</span>`:'';
+ const tag=won.length?'<span class="tag">ビンゴ！</span>':up?'<span class="tag">はい！</span>':hid&&S.ans[p]!=null?'<span class="tag done">回答ずみ</span>':!rolling?.who&&['choice','ask','raise'].includes(S.ph)&&S.seeker===p?`<span class="tag seek">${S.ph==='choice'?'お題を選ぶ人':'出題'}</span>`:'';
  const can=(S.ph==='ask'&&p!==S.seeker)||S.ph==='raise',t=can?'button':'div';
  return `<${t} class="house${up?' up':''}${S.ph==='pick'&&!pk?' dim':''}" data-p="${p}" style="--c:${COL[h]}"${can?` aria-label="${san(p)}"${S.ph==='raise'?` aria-pressed="${up}"`:''}`:''}><span class="roof">${ROOF}</span>${tag}${near.length?'<span class="reach">リーチ</span>':''}<span class="wall"><span class="grid">${cell}</span><span class="plate" data-pl="${p}"><b style="--l:${Math.max(3,[...nm(p)].length)}">${esc(nm(p))}</b></span></span>${net?net.badge(p):''}</${t}>`}).join('')}
 function slide(V,old){V.querySelectorAll('[data-pl]').forEach(e=>{const a=old[e.dataset.pl],b=e.getBoundingClientRect();if(!a||(a.x===b.x&&a.y===b.y))return;const x=a.x-b.x,y=a.y-b.y;e.style.position='relative';e.style.zIndex=9;e.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${x/2}px,${y/2-60}px)`},{transform:'none'}],{duration:1500,easing:'ease-in-out'})})}
@@ -2263,10 +2263,9 @@ function render(isNew){fresh=!!isNew;const V=$('village'),old={},set=S.ph==='set
  else if(S.ph==='box'){const c=S.boxes.filter(x=>x!=null).length;k='最後の勝負';t='当たりの箱は、1つだけ';s=S.open?'':boxFull(S)?'せーの、で開けましょう':`${names([S.tied[c]])}、箱を1つ選んでください`;go='箱を開ける';dis=!boxFull(S)}
  else{k=`${S.round}問目${S.dbl?'（あかり2倍）':''}`;t=esc(S.topic);
  if(S.ph==='choice'){if(rolling?.who)t='お題を選ぶ人は…';else t=net.hand()?`${names([S.seeker])}、お題を選んでください`:`${names([S.seeker])}がお題を選んでいます`;s=rolling?.who||net.hand()?'':'スマホの4つから選ぶか、自分で書いて送ってください';go=rolling?.who?'抽選中':'お題を待っています';dis=true}
- if(S.ph==='ask'){s=`指名するのは${names([S.seeker])}。当てはまりそうな人を1人指名！`;go='指名なしで進む'}
- if(S.ph==='raise'){s=(S.guess!=null?`${names([S.seeker])}の予想は${names([S.guess])}。`:'')+'せーの、で手を挙げて！ 当てはまる人の家を押します';go=S.up.length?`${S.up.length}人の窓にあかりをつける`:'だれもいない';if(net)[s,go]=net.raise(s,go)}
+ if(S.ph==='raise'){s='せーの、で手を挙げて！ 当てはまる人の家を押します';go=S.up.length?`${S.up.length}人の窓にあかりをつける`:'だれもいない';if(net)[s,go]=net.raise(s,go)}
  if(S.ph==='pick'){s=`${names(S.up)}だけ！ 好きな列を選ぶと、その列のどこかに${S.left>1?S.left+'つ':''}つきます`;go='列を選んでください';dis=true}
- if(S.ph==='result')s=(S.up.length?`${S.up.length}人の窓にあかりがつきました`:'だれもいませんでした')+(S.hit?`。指名が当たって、${names([S.seeker])}にもあかり！`:'');
+ if(S.ph==='result')s=(S.up.length?`${S.up.length}人の窓にあかりがつきました`:'だれもいませんでした');
  if(S.ph==='event'){k='ハプニング';t=EV[S.ev.e][0];s=EV[S.ev.e][1]()}
  if(S.ph==='result'||S.ph==='event'){
   if(S.win.length>1){k='ビンゴ！';s=`${names(S.win)}が同時にそろいました！`;go='箱を選んで1人に決める'}
