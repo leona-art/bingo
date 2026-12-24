@@ -1,4 +1,4 @@
-# 人探しビンゴ
+# BINGO
 
 中央のモニターに全員の盤、各自のスマホに自分の盤だけを出すパーティー用ビンゴです。Cloudflare Workers と Durable Object(SQLite版)1つで動きます。
 

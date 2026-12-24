@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<title>人探しビンゴ</title>
+<title>BINGO</title>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
@@ -102,7 +102,7 @@ dialog button{background:#dbe6e0;padding:0 14px}dialog .red{background:var(--red
 <path d="M0 260Q260 120 560 230T1100 190T1600 250V600H0Z" fill="#3c8f81"/>
 <g id="pines"></g>
 <path d="M0 360Q380 270 800 350T1600 330V600H0Z" fill="#cfe3dc"/><path d="M0 440Q480 370 980 440T1600 420V600H0Z" fill="#f3f7f2"/></svg><div id="flakes"></div></div>
-<header><h1>人探しビンゴ</h1><button id="bMenu" aria-expanded="false" aria-label="メニュー">≡</button>
+<header><h1>BINGO</h1><button id="bMenu" aria-expanded="false" aria-label="メニュー">≡</button>
 <button id="bTopics">お題を編集</button><button id="bEnd">ここで決着</button><button id="bSnd"></button><button id="bFull">全画面</button><button id="bNew">最初から</button></header>
 <section id="stage"><div id="kick"></div><p id="topic"></p><p id="say" aria-live="polite"></p><div id="cands" hidden></div><div id="boxes" hidden></div></section>
 <section id="village" aria-label="みんなの家"></section>
@@ -2382,7 +2382,7 @@ $('conf').innerHTML=[...Array(46)].map((_,i)=>`<i style="left:${i*37%100}%;backg
 // モニター側の通信。ルールはこのブラウザで動き、サーバーは中継だけをする
 S=setup([]);
 // 新しい版が公開されたら、つなぎ直したときに自分で開き直す
-const VER='f705d94cdd',fresher=v=>{if(!v||v===VER)return false;try{if(sessionStorage.getItem('party-bingo-ver')===v)return false;sessionStorage.setItem('party-bingo-ver',v)}catch(e){return false}location.reload();return true};
+const VER='44dcc1f98e',fresher=v=>{if(!v||v===VER)return false;try{if(sessionStorage.getItem('party-bingo-ver')===v)return false;sessionStorage.setItem('party-bingo-ver',v)}catch(e){return false}location.reload();return true};
 const RK='party-bingo-room',R=(()=>{let r=null;try{r=JSON.parse(localStorage.getItem(RK))}catch(e){}if(!r?.code||!r?.key){const g=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');r={code:String(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000),key:g(32),toks:[]};try{localStorage.setItem(RK,JSON.stringify(r))}catch(e){}}return r})();
 KEY='party-bingo-'+R.code;
 const JOIN=location.origin+'/';
