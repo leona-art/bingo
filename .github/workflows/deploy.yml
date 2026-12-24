@@ -1,0 +1,54 @@
+name: 公開する
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Secrets があるか確かめる
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          ok=1
+          [ -n "$TOKEN" ] || { echo "::error::Secret CLOUDFLARE_API_TOKEN がありません"; ok=0; }
+          [ -n "$ACCOUNT" ] || { echo "::error::Secret CLOUDFLARE_ACCOUNT_ID がありません"; ok=0; }
+          [ "$ok" = 1 ]
+      - run: npm ci
+      - name: Cloudflare に公開する
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+          WRANGLER_HIDE_BANNER: "true"
+        run: |
+          set -o pipefail
+          npx wrangler deploy 2>&1 | tee "$RUNNER_TEMP/deploy.log"
+          url=$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' "$RUNNER_TEMP/deploy.log" | head -n 1)
+          if [ -z "$url" ]; then echo "::error::公開先のURLが見つかりません。上の記録を見てください"; exit 1; fi
+          echo "URL=$url" >> "$GITHUB_ENV"
+          printf '## 公開しました\n\nモニターで開くURL: %s\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+      - name: モニターとスマホの通信を1回試す
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if node check.mjs "$URL"; then echo "通信の確認: OK" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+            sleep 10
+          done
+          echo "通信の確認: 失敗。URLを開いて、スマホで参加できるか確かめてください" >> "$GITHUB_STEP_SUMMARY"
+          exit 1

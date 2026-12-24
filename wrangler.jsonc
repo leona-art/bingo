@@ -1,0 +1,10 @@
+{
+  "name": "party-bingo",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
+  // 無料枠で動く SQLite 版の Durable Object
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}

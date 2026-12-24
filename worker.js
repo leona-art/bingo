@@ -1,0 +1,101 @@
+// 人探しビンゴ: 画面を配り、モニターとスマホの間を中継するだけの Worker。
+// ルールと進行はモニターのブラウザで動く。部屋1つが Durable Object 1つ。
+import { DurableObject } from 'cloudflare:workers';
+import monitor from './monitor.html';
+import phone from './phone.html';
+
+const page = (html) => new Response(html, { headers: {
+  'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store',
+  'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY',
+} });
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url), [, a, code] = url.pathname.split('/');
+    if (a === '') return page(monitor);
+    if (!/^[a-z0-9]{7}$/.test(code || '')) return new Response('ページが見つかりません', { status: 404 });
+    if (a === 'r') return page(phone);
+    if (a === 'ws' && req.headers.get('upgrade') === 'websocket') {
+      const from = req.headers.get('origin');
+      if (from && new URL(from).host !== url.host) return new Response('forbidden', { status: 403 });
+      return env.ROOM.get(env.ROOM.idFromName(code)).fetch(req);
+    }
+    return new Response('ページが見つかりません', { status: 404 });
+  },
+};
+
+const LIFE = 12 * 3600e3; // 最後の操作から12時間で、部屋を自動で消す
+
+export class Room extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+  }
+  async fetch() {
+    if (this.ctx.getWebSockets().length >= 40) return new Response('busy', { status: 503 });
+    const [client, server] = Object.values(new WebSocketPair());
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({});
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  who(ws) { return ws.deserializeAttachment() || {}; }
+  put(ws, m) { try { ws.send(JSON.stringify(m)); } catch {} }
+  host(not) { return this.ctx.getWebSockets().find((w) => w !== not && w.readyState === 1 && this.who(w).host); }
+  phones(not) { return this.ctx.getWebSockets().filter((w) => w !== not && w.readyState === 1 && this.who(w).tok); }
+  presence(not) {
+    const h = this.host(not);
+    if (h) this.put(h, { t: 'on', on: [...new Set(this.phones(not).map((w) => this.who(w).tok))] });
+  }
+  async webSocketMessage(ws, raw) {
+    if (typeof raw !== 'string' || raw.length > 100000) return;
+    let m; try { m = JSON.parse(raw); } catch { return; }
+    if (!m || typeof m !== 'object') return;
+    const me = this.who(ws), db = this.ctx.storage;
+    if (m.t === 'host' && typeof m.key === 'string' && m.key.length >= 20 && !me.tok) {
+      const key = await db.get('key');
+      if (key && key !== m.key) { this.put(ws, { t: 'deny' }); return ws.close(4003, 'deny'); }
+      if (!key) await db.put('key', m.key);
+      await db.setAlarm(Date.now() + LIFE);
+      for (const w of this.ctx.getWebSockets()) if (w !== ws && this.who(w).host) { w.serializeAttachment({}); this.put(w, { t: 'replaced' }); w.close(4000, 'replaced'); }
+      ws.serializeAttachment({ host: true });
+      this.put(ws, { t: 'ok' });
+      this.presence();
+      for (const w of this.phones()) this.put(w, { t: 'host', up: true });
+      return;
+    }
+    if (m.t === 'me' && /^[0-9a-f]{32}$/.test(m.tok) && !me.host) {
+      if (!(await db.get('key'))) { this.put(ws, { t: 'gone' }); return ws.close(4004, 'gone'); }
+      ws.serializeAttachment({ tok: m.tok });
+      this.put(ws, { t: 'ok', host: !!this.host(), v: await db.get('v:' + m.tok) });
+      return this.presence();
+    }
+    if (me.tok && m.t === 'act' && raw.length < 500) {
+      const h = this.host();
+      return h ? this.put(h, { t: 'act', from: me.tok, m: m.m }) : this.put(ws, { t: 'host', up: false });
+    }
+    if (!me.host) return;
+    if (m.t === 'views') {
+      const all = this.phones();
+      for (const [tok, v] of Object.entries(m.v || {}).slice(0, 20)) {
+        if (!/^[0-9a-f]{32}$/.test(tok)) continue;
+        db.put('v:' + tok, v);
+        for (const w of all) if (this.who(w).tok === tok) this.put(w, { t: 'v', v });
+      }
+    }
+    if (m.t === 'end') await this.wipe();
+  }
+  async wipe() {
+    for (const w of this.ctx.getWebSockets()) { this.put(w, { t: 'gone' }); try { w.close(4004, 'gone'); } catch {} }
+    await this.ctx.storage.deleteAlarm();
+    await this.ctx.storage.deleteAll();
+  }
+  async alarm() { await this.wipe(); }
+  async webSocketClose(ws) { this.left(ws); }
+  async webSocketError(ws) { this.left(ws); }
+  left(ws) {
+    const was = this.who(ws);
+    ws.serializeAttachment({});
+    this.presence(ws);
+    if (was.host && !this.host(ws)) for (const w of this.phones(ws)) this.put(w, { t: 'host', up: false });
+  }
+}
