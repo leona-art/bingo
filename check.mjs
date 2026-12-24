@@ -14,15 +14,15 @@ const link = (path, first, headers) => new Promise((ok, ng) => {
   w.onopen = () => { w.send(JSON.stringify(first)); ok({ send: (m) => w.send(JSON.stringify(m)), until }); };
 });
 try {
-  const home = await fetch(base + '/'); if (!home.ok || !(await home.text()).includes('party-bingo-me')) fail('参加者の画面が開けません (' + home.status + ')');
+  const home = await fetch(base + '/'); const html = await home.text(), ver = (/const VER='([^']+)'/.exec(html) || [])[1]; if (!home.ok || !ver) fail('参加者の画面が開けません (' + home.status + ')');
   const locked = await fetch(base + '/monitor'); if (locked.status !== 401) fail('モニターの画面に認証がかかっていません (' + locked.status + ')');
   const basic = (p) => 'Basic ' + Buffer.from('bingo:' + p).toString('base64');
   const wrong = await fetch(base + '/monitor', { headers: { authorization: basic(pass + 'x') } }); if (wrong.status !== 401) fail('違うパスワードでモニターが開きました');
   const mon = await fetch(base + '/monitor', { headers: { authorization: basic(pass) } }); if (!mon.ok || !(await mon.text()).includes('合言葉')) fail('正しいパスワードでモニターが開けません (' + mon.status + ')');
   const cookie = (mon.headers.get('set-cookie') || '').split(';')[0];
   if (await link('/monitor/ws/' + code, { t: 'host', key }).then(() => true, () => false)) fail('モニターの通信に認証がかかっていません');
-  const m = await link('/monitor/ws/' + code, { t: 'host', key }, { cookie }); await m.until((x) => x.t === 'ok');
-  const p = await link('/ws/' + code, { t: 'me', tok }); await p.until((x) => x.t === 'ok');
+  const m = await link('/monitor/ws/' + code, { t: 'host', key, ver }, { cookie }); await m.until((x) => x.t === 'ok');
+  const p = await link('/ws/' + code, { t: 'me', tok, ver }); await p.until((x) => x.t === 'ok');
   p.send({ t: 'act', m: { a: 'join', name: 'テスト' } });
   const j = await m.until((x) => x.t === 'act'); if (j.from !== tok || j.m.name !== 'テスト') fail('参加の知らせが違います');
   m.send({ t: 'views', v: { [tok]: { ph: 'setup', name: 'テスト', n: 1 } } }); await p.until((x) => x.t === 'v');

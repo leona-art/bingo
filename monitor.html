@@ -26,7 +26,7 @@ header button:hover{background:#ffffff38}
 #stage{display:grid;align-content:center;justify-items:center;text-align:center;padding:6px max(16px,4vw) 12px;gap:clamp(4px,1vh,14px)}
 #kick{font-size:clamp(17px,1.7vw,32px);font-weight:700;color:var(--lamp);min-height:1.5em}
 #topic{font-size:clamp(30px,min(5vw,9vh),92px);font-weight:900;line-height:1.18;text-wrap:balance;word-break:auto-phrase;overflow-wrap:anywhere;margin:0}
-#say{font-size:clamp(18px,min(2.1vw,4vh),40px);font-weight:700;text-wrap:balance;min-height:1.5em;margin:0}
+#say{font-size:clamp(24px,min(3vw,6vh),60px);font-weight:700;text-wrap:balance;min-height:1.5em;margin:0}
 #topic b{color:var(--lamp)}#say b{color:var(--lamp);font-weight:900}
 #village{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:clamp(8px,1.3vw,26px);width:min(100% - 32px,var(--n)*30vh);margin:0 auto;padding-top:clamp(20px,2.4vw,44px);align-items:end}
 /*HOUSE*/.house{container-type:inline-size;position:relative;display:block;padding:0;background:none;border-radius:0;text-align:center;width:100%;color:var(--ink)}
@@ -37,10 +37,11 @@ header button:hover{background:#ffffff38}
 .w::after{content:"";position:absolute;inset:0;background:linear-gradient(#fffaf0,#fffaf0) 50%/1cqi 100% no-repeat,linear-gradient(#fffaf0,#fffaf0) 50%/100% 1cqi no-repeat}
 .w.on{background:radial-gradient(circle at 50% 60%,#fff6c4,#ffd045 70%);box-shadow:0 0 5cqi #ffd45e}
 .w.on::after{opacity:.55}
-.w.new{animation:lamp .7s both;animation-delay:calc(var(--d)*.35s)}
-@keyframes lamp{0%{background:#25464e;box-shadow:none;transform:scale(1)}55%{transform:scale(1.45)}100%{transform:scale(1)}}
+.w.new{animation:lamp 1.5s cubic-bezier(.2,1.4,.4,1) both;z-index:5}.w.new::before{content:"";position:absolute;inset:-190%;z-index:-1;border-radius:50%;background:repeating-conic-gradient(#ffd45ecc 0 9deg,#0000 9deg 24deg);-webkit-mask:radial-gradient(circle,#000 20%,#0000 68%);mask:radial-gradient(circle,#000 20%,#0000 68%);animation:rays 1.5s ease-out both}
+@keyframes lamp{0%{transform:scale(1.16)}22%{transform:scale(2.3);box-shadow:0 0 0 3cqi #fff,0 0 30cqi 12cqi #ffd45e}60%{transform:scale(1.9);box-shadow:0 0 0 2cqi #fff,0 0 22cqi 8cqi #ffd45e}100%{transform:scale(1)}}
+@keyframes rays{0%{transform:scale(.1);opacity:0}25%{transform:scale(1);opacity:1}70%{opacity:.9}100%{transform:scale(1.25) rotate(30deg);opacity:0}}
 .w.hot{outline:1.6cqi dashed var(--lamp);outline-offset:.4cqi}
-.w.roll{background:#fff!important;outline:1.8cqi solid var(--red);outline-offset:.3cqi;z-index:2}.w.line{background:#fff;box-shadow:0 0 0 2cqi var(--lamp),0 0 10cqi 4cqi #ffd45e;z-index:1}
+.w.roll{background:radial-gradient(circle at 50% 55%,#fff,#ffe07a 60%,#ffc02e)!important;box-shadow:0 0 0 1.4cqi #fff,0 0 9cqi 3cqi #ffd45e;transform:scale(1.16);z-index:3}.w.line{background:#fff;box-shadow:0 0 0 2cqi var(--lamp),0 0 10cqi 4cqi #ffd45e;z-index:1}
 .plate{display:grid;place-items:center;margin:6cqi -7cqi 0;height:25cqi;background:#fffdf6;font-weight:900;line-height:1.1;border-bottom:3cqi solid #0002;padding:0 2cqi}
 .plate b{font-size:min(17cqi,calc(88cqi/var(--l)));white-space:nowrap;display:block}
 .plate input{width:100%;height:100%;border:0;background:none;text-align:center;font-weight:900;font-size:max(16px,13cqi);color:var(--ink)}
@@ -49,7 +50,7 @@ header button:hover{background:#ffffff38}
 .tag.done{background:#2f8a78}.tag.seek{background:#fff;color:var(--ink);border-color:var(--ink)}
 .reach{position:absolute;left:50%;top:15cqi;transform:translateX(-50%);background:var(--ink);color:var(--lamp);font-weight:900;font-size:max(13px,9.5cqi);line-height:1.2;padding:.12em .6em;border-radius:99px;white-space:nowrap}
 .house.up .plate{background:var(--red);color:#fff}
-.house.sel .plate{background:var(--lamp)}.house.sel{filter:drop-shadow(0 0 14px var(--lamp)) brightness(1.15)}button.house:hover .plate{box-shadow:inset 0 0 0 2cqi var(--lamp)}
+.house:has(.w.new){z-index:6}#app.long .house:not(.in){filter:brightness(.3)}#app.long #back{filter:brightness(.4)}#back,.house{transition:filter .5s}#line{position:absolute;left:0;bottom:0;height:8px;background:var(--lamp);z-index:8;opacity:0;transition:width .2s linear,opacity .3s}#app:not([data-ph=setup]):not(.menu) #bar{visibility:hidden;padding-block:0;height:28px;min-height:0;overflow:hidden}#app:not([data-ph=setup]) h1{visibility:hidden}.house.sel .plate{background:var(--lamp)}.house.sel{filter:drop-shadow(0 0 14px var(--lamp)) brightness(1.15)}button.house:hover .plate{box-shadow:inset 0 0 0 2cqi var(--lamp)}
 .house.dim{filter:brightness(.5) saturate(.5)}
 #app[data-ph=choice] #topic{font-size:clamp(26px,min(3.4vw,6.4vh),62px)}#app[data-ph=choice] #say,#app[data-ph=choice] #say+*{margin:0}#app[data-ph=choice] #village{width:min(100% - 32px,var(--n)*28vh)}#app[data-ph=choice] #cands button{min-height:clamp(84px,15vh,190px)}
 .grid{position:relative}.cols{position:absolute;inset:-2cqi;display:grid;grid-template-columns:repeat(4,1fr);gap:1cqi;z-index:3}
@@ -97,18 +98,18 @@ dialog button{background:#dbe6e0;padding:0 14px}dialog .red{background:var(--red
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#flakes,#conf{display:none}.box.open .lid,#win .lid{transform:translate(12px,-46px) rotate(14deg)}}
 </style></head><body>
 <div id="app">
-<div id="back"><svg viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<div id="line"></div><div id="back"><svg viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
 <path d="M0 260Q260 120 560 230T1100 190T1600 250V600H0Z" fill="#3c8f81"/>
 <g id="pines"></g>
 <path d="M0 360Q380 270 800 350T1600 330V600H0Z" fill="#cfe3dc"/><path d="M0 440Q480 370 980 440T1600 420V600H0Z" fill="#f3f7f2"/></svg><div id="flakes"></div></div>
-<header><h1>人探しビンゴ</h1><button id="bMenu" aria-expanded="false">メニュー</button>
+<header><h1>人探しビンゴ</h1><button id="bMenu" aria-expanded="false" aria-label="メニュー">≡</button>
 <button id="bTopics">お題を編集</button><button id="bEnd">ここで決着</button><button id="bSnd"></button><button id="bFull">全画面</button><button id="bNew">最初から</button></header>
 <section id="stage"><div id="kick"></div><p id="topic"></p><p id="say" aria-live="polite"></p><div id="cands" hidden></div><div id="boxes" hidden></div></section>
 <section id="village" aria-label="みんなの家"></section>
 <section id="bar">
 <div id="prep"><div><ol><li>抽選で選ばれた人が、お題を選ぶか、自分で書きます。</li><li>当てはまる人は、抽選で窓にあかりが1つつきます。</li><li>あかりが縦、横、ななめに4つ並んだ人が、プレゼントをもらいます。</li></ol></div>
 <div><div class="ct"><button id="less">1人減らす</button><button id="more">1人増やす</button></div>
-<label><input type="checkbox" id="oPick">1人だけなら列を選べる</label>
+<input type="checkbox" id="oPick" hidden>
 </div></div>
 <div id="acts"><button id="undo">戻す</button><button id="go"></button><button id="skip">お題をとばす</button></div></section>
 </div>
@@ -2253,7 +2254,8 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 let KEY='hitosagashi-bingo-1';
 let net=null,S=setup(),T=DEF.map(x=>({...x})),O={pick:true,ev:true,snd:true},H=[],at=0;
 const TV=2,pack=()=>({S,T,O,H,at,tv:TV}); // tv: お題の一覧の版。古い保存には、あとから足したお題だけを1回足す
-function load(d){if(!d||!d.S||!d.S.ph)return false;S=d.S;T=d.T||T;if(d.T&&(d.tv||1)<TV){const have=new Set(T.map(x=>x.id));T=[...T,...DEF.slice(50).filter(x=>!have.has(x.id)).map(x=>({...x}))]}O={...O,...d.O};H=d.H||[];at=d.at||0;if(S.ph==='box')S.open=0;if(S.seat){S.turns=S.turns||[];if(S.ph==='ask')S.ph='raise';if(!S.guess||typeof S.guess!=='object')S.guess={};S.ans=S.ans||{}}return true}
+const mend=()=>{if(S.seat){S.turns=S.turns||[];if(S.ph==='ask')S.ph='raise';if(!S.guess||typeof S.guess!=='object')S.guess={};S.ans=S.ans||{};S.up=S.up||[]}}; // 前の版の途中から続けるとき、足りないものを補う
+function load(d){if(!d||!d.S||!d.S.ph)return false;S=d.S;T=d.T||T;if(d.T&&(d.tv||1)<TV){const have=new Set(T.map(x=>x.id));T=[...T,...DEF.slice(50).filter(x=>!have.has(x.id)).map(x=>({...x}))]}O={...O,...d.O,pick:true};H=d.H||[];at=d.at||0;if(S.ph==='box')S.open=0;mend();return true}
 function save(){at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch(e){}}
 const push=()=>{H.push(JSON.stringify(S));if(H.length>40)H.shift()};
 const nm=p=>S.temp[p],san=p=>/(さん|くん|君|ちゃん|様|部長|課長|社長|専務|常務|係長|主任)$/.test(nm(p))?esc(nm(p)):esc(nm(p))+'さん';
@@ -2270,10 +2272,10 @@ function houses(){
  if(S.ph==='setup')return net?net.lobby():S.names.map((x,i)=>`<div class="house" style="--c:${COL[i]}"><span class="roof">${ROOF}</span><span class="wall"><span class="grid">${[...Array(8).keys()].map(k=>`<i class="w${(k*7+i*5)%16<5?' on':''}"></i>`).join('')}</span><span class="plate"><input id="nm${i}" data-i="${i}" maxlength="12" autocomplete="off" aria-label="${i+1}人目の名前" placeholder="${TEMP[i]}" value="${esc(x)}"></span></span></div>`).join('');
  return S.b.map((b,h)=>{const p=S.seat[h],pk=S.ph==='pick'&&S.up[0]===p,won=bingo(b).flat(),near=won.length?[]:LINES.filter(l=>l.filter(i=>!b[i]).length===1).map(l=>l.find(i=>!b[i]));
  const cell=b.map((x,i)=>{const d=S.news.findIndex(n=>n[0]===h&&n[1]===i),c=`w${x?' on':''}${d>=0&&fresh?' new':''}${near.includes(i)?' hot':''}${won.includes(i)?' line':''}`;return `<span class="${c}" style="--d:${Math.max(d,0)}"></span>`}).join('')+(pk?`<span class="cols">${ROW.map(c=>`<button data-w="${c}" aria-label="左から${c+1}列目"${colOpen(b,c).length?'':' disabled'}>${c+1}</button>`).join('')}</span>`:'');
- const hid=net&&S.ph==='raise'&&!S.show,up=S.ph==='raise'?!hid&&S.ans[p]===true:S.ph==='pick'&&S.up.includes(p),hit=(S.ph==='pick'||S.ph==='result')&&S.up.includes(p);
+ const hid=net&&S.ph==='raise'&&!S.show,up=S.ph==='raise'?!hid&&S.ans[p]===true:S.ph==='pick'&&S.up.includes(p),hit=rolling?.lot?!!rolling.lot[h]:(S.ph==='pick'||S.ph==='result')&&S.up.includes(p);
  const tag=won.length?'<span class="tag">ビンゴ！</span>':hit?'<span class="tag">的中！</span>':up?'<span class="tag">はい！</span>':hid&&S.ans[p]!=null&&S.guess[p]!=null?'<span class="tag done">✓</span>':!rolling?.who&&S.ph==='choice'&&S.seeker===p?`<span class="tag seek">選択中</span>`:'';
  const can=S.ph==='raise'&&S.show,t=can?'button':'div';
- return `<${t} class="house${up?' up':''}${S.ph==='pick'&&!pk?' dim':''}" data-p="${p}" style="--c:${COL[h]}"${can?` aria-label="${san(p)}"${S.ph==='raise'?` aria-pressed="${up}"`:''}`:''}><span class="roof">${ROOF}</span>${tag}${near.length?'<span class="reach">リーチ</span>':''}<span class="wall"><span class="grid">${cell}</span><span class="plate" data-pl="${p}"><b style="--l:${Math.max(3,[...nm(p)].length)}">${esc(nm(p))}</b></span></span>${net?net.badge(p):''}</${t}>`}).join('')}
+ return `<${t} class="house${up?' up':''}${S.ph==='pick'&&!pk?' dim':''}${rolling?.lot&&rolling.lot[h]?' in':''}" data-p="${p}" style="--c:${COL[h]}"${can?` aria-label="${san(p)}"${S.ph==='raise'?` aria-pressed="${up}"`:''}`:''}><span class="roof">${ROOF}</span>${tag}${near.length?'<span class="reach">リーチ</span>':''}<span class="wall"><span class="grid">${cell}</span><span class="plate" data-pl="${p}"><b style="--l:${Math.max(3,[...nm(p)].length)}">${esc(nm(p))}</b></span></span>${net?net.badge(p):''}</${t}>`}).join('')}
 function slide(V,old){V.querySelectorAll('[data-pl]').forEach(e=>{const a=old[e.dataset.pl],b=e.getBoundingClientRect();if(!a||(a.x===b.x&&a.y===b.y))return;const x=a.x-b.x,y=a.y-b.y;e.style.position='relative';e.style.zIndex=9;e.animate([{transform:`translate(${x}px,${y}px)`},{transform:`translate(${x/2}px,${y/2-60}px)`},{transform:'none'}],{duration:1500,easing:'ease-in-out'})})}
 function render(isNew){fresh=!!isNew;const V=$('village'),old={},set=S.ph==='setup',foc=document.activeElement?.dataset?.p;
  V.querySelectorAll('[data-pl]').forEach(e=>old[e.dataset.pl]=e.getBoundingClientRect());
@@ -2281,21 +2283,21 @@ function render(isNew){fresh=!!isNew;const V=$('village'),old={},set=S.ph==='set
  if(foc!=null)V.querySelector(`button[data-p="${foc}"]`)?.focus({preventScroll:true});
  let k='',t='',s='',go='',dis=false;
  if(set){k='クリスマスの村へようこそ';t='あかりを4つ並べた人の勝ち';s='表札に名前を入れてください。空いていれば、仮の名前で始まります';go=`この${S.names.length}人で始める`;if(net){[k,t,s]=net.words();dis=S.names.length<1;go='スタート'}}
- else if(S.ph==='box'){const c=S.boxes.filter(x=>x!=null).length;k='最後の勝負';t='当たりは1つ';s=S.open?'':boxFull(S)?'せーの！':`${names([S.tied[c]])}、どれ？`;go='開ける';dis=!boxFull(S)}
- else{k=S.prac?'練習':`${S.round}問目`;t=esc(S.topic);
- if(S.ph==='choice'){if(rolling?.who)t='お題を選ぶのは…';else t=net.hand()?`${names([S.seeker])}、お題を選んで`:`${names([S.seeker])}が選択中`;go='…';dis=true}
+ else if(S.ph==='box'){const c=S.boxes.filter(x=>x!=null).length;t=S.open||boxFull(S)?'当たりは1つ':`<b>${esc(nm(S.tied[c]))}</b>`;go='開ける';dis=!boxFull(S)}
+ else{k=S.prac?'練習':'';t=esc(S.topic);
+ if(S.ph==='choice'){t=rolling?.who?'？':`<b>${esc(nm(S.seeker))}</b>`;go='…';dis=true}
  if(S.ph==='raise'){s='せーの、で手を挙げて！ 当てはまる人の家を押します';go=S.up.length?`${S.up.length}人の窓にあかりをつける`:'だれもいない';if(net)[s,go]=net.raise(s,go)}
- if(S.ph==='pick'){s=`${names(S.up)}、好きな列をタップ`;go='…';dis=true}
- if(S.ph==='result')s=`的中 ${S.up.length}人！`;
+ if(S.ph==='pick'){s='';go='…';dis=true}
+ if(S.ph==='result')s=S.up.length?'':'0人';
  if(S.ph==='event'){k='ハプニング';t=EV[S.ev.e][0];s=EV[S.ev.e][1]()}
  if(S.ph==='result'||S.ph==='event'){
-  if(S.win.length>1){k='ビンゴ！';s=`${names(S.win)}、同時！`;go='箱で決める'}
-  else if(S.win.length){k='ビンゴ！';s=names(S.win);go='発表'}
+  if(S.win.length>1){t='同時ビンゴ！';go='箱で決める'}
+  else if(S.win.length){t='ビンゴ！';go='発表'}
   else go=evDue(S,O)?'':S.prac?'本番へ':'次へ'}
- if(S.ph==='win'){s=`勝者は${names([S.winner])}`;go='発表'}}
- $('app').dataset.ph=S.ph;$('say').hidden=!s;$('kick').textContent=k;$('topic').innerHTML=t;$('say').innerHTML=s;$('go').textContent=go;$('go').disabled=dis;
+ if(S.ph==='win'){s='';go='発表'}}
+ $('app').dataset.ph=S.ph;$('app').classList.toggle('long',!!rolling?.long);$('kick').hidden=!k;$('say').hidden=!s;$('kick').textContent=k;$('topic').innerHTML=t;$('say').innerHTML=s;$('go').textContent=go;$('go').disabled=dis;
  $('bar').className=set?'set':'';$('prep').hidden=!set;$('undo').hidden=set;$('undo').disabled=!H.length||busy;$('skip').hidden=!['setup','choice','raise'].includes(S.ph);$('skip').textContent=set?'練習1問':S.ph==='choice'?'別の人':'お題を変える';$('skip').disabled=busy||(set&&!S.names.length);
- const hand=S.ph==='choice'&&!rolling&&net.hand();$('cands').hidden=!hand;$('cands').innerHTML=hand?S.cands.map((c,i)=>`<button data-c="${i}">${esc(c.t)}</button>`).join(''):'';
+ const hand=false;$('cands').hidden=!hand;$('cands').innerHTML=hand?S.cands.map((c,i)=>`<button data-c="${i}">${esc(c.t)}</button>`).join(''):'';
  $('bEnd').hidden=set||S.ph==='box'||S.ph==='win';$('bNew').hidden=set;$('bSnd').textContent=O.snd?'音: あり':'音: なし';$('oPick').checked=O.pick;$('less').disabled=S.names.length<=3;$('less').hidden=!!net;$('topic').hidden=!t;$('more').disabled=S.names.length>=8;
  const B=$('boxes');B.hidden=S.ph!=='box';B.innerHTML=S.ph!=='box'?'':S.boxes.map((p,i)=>`<button class="box${S.open?' open'+(i===S.prize?'':' lose'):''}" data-b="${i}"${p!=null?' disabled':''} aria-label="${i+1}番の箱"><svg viewBox="0 -40 200 225" aria-hidden="true">${GIFT(['#c8322b','#2f8a78','#d98a1f','#b5566a'][i%4],S.open&&i===S.prize)}</svg>${p!=null?esc(nm(p)):(i+1)+'番'}</button>`).join('');
  const w=S.ph==='win'&&!hideWin;$('win').hidden=!w;if(w){$('winName').textContent=nm(S.winner);$('winName').style.setProperty('--l',Math.max(3,[...nm(S.winner)].length));$('winBox').innerHTML=GIFT('#2f8a78',true)}
@@ -2304,16 +2306,37 @@ function render(isNew){fresh=!!isNew;const V=$('village'),old={},set=S.ph==='set
 }
 const act=(f,isNew)=>{push();f();save();render(isNew)};
 const fan=()=>beep([523,659,784,1047,784,1047,1319],.15);
+const boom=()=>{if(S.win.length)beep([523,659,784,1047,1319,1568],.08);else beep([1047,1319,1568,2093],.05)};
 const chime=()=>beep(S.win.length?[784,988,1175,1568]:S.news.map((_,i)=>[784,880,988,1175,1319,1568][i%6]),S.win.length?.12:.35);
 // 選ばれる人の抽選。結果は先に決まっていて、演出の最後にそこで止まる
 function rollWho(){busy=true;rolling={who:1};render();const all=[...S.seat];spin(all,[S.seeker],a=>{document.querySelectorAll('.house').forEach(e=>e.classList.toggle('sel',a.includes(+e.dataset.p)));beep([440+Math.random()*200])},()=>{busy=false;rolling=null;render();beep([659,880,1047])})}
-// あかりの抽選。先に結果を計算し、消えている窓を回してから、その窓につける
+// あかりの抽選。先に結果を計算し、まだついていない窓が1つずつ点いて消え、最後にその窓で止まる
+// リーチの人が当たったときは、周りを暗くして長めにじらす
+const nearOf=b=>LINES.filter(l=>l.filter(i=>!b[i]).length===1).map(l=>l.find(i=>!b[i]));
+function lotPlan(b,target,cells,len){const o=[];for(let i=0;i<len-2;i++){const c=cells.filter(x=>x!==o[i-1]);o.push(c.length?pickOne(c):cells[0])}const near=nearOf(b).filter(i=>i!==target&&cells.includes(i)),rest=cells.filter(i=>i!==target);o.push(near.length?pickOne(near):rest.length?pickOne(rest):target,target);if(o.length>2&&o[len-3]===o[len-2]&&rest.length>1)o[len-3]=pickOne(rest.filter(i=>i!==o[len-2]));return o}
 function draw(f){if(busy)return;const x=JSON.parse(JSON.stringify(S));f(x);if(!x.news.length){push();S=x;save();render(true);return}
- const by={};x.news.forEach(([h,i])=>(by[h]=by[h]||[]).push(i));busy=true;rolling={lot:by};render();const c=S.ph==='pick'?new Set(ROW.flatMap(k=>x.news.some(n=>n[1]%N===k)?colOpen(S.b[homeOf(S,S.up[0])],k):[])):null;
- Object.entries(by).forEach(([h,t],k)=>{const all=S.b[h].map((o,i)=>o||(c&&!c.has(i))?-1:i).filter(i=>i>=0);spin(all,t,a=>{document.querySelectorAll('.house')[h]?.querySelectorAll('.w').forEach((e,i)=>e.classList.toggle('roll',a.includes(i)));if(!k)beep([523+Math.random()*260])},k?()=>{}:()=>{busy=false;rolling=null;push();S=x;save();render(true);chime()})})}
+ const col=S.ph==='pick'?x.news[0][1]%N:-1,long=x.news.some(([h])=>nearOf(S.b[h]).length),one=x.news.every(([h])=>S.b[h].filter((o,i)=>!o&&(col<0||i%N===col)).length<2);
+ const d=one?[300,300,500]:[...Array(long?22:15).fill(65),85,105,130,165,210,265,330,...(long?[420,520,640,1300,700]:[700,520])],seq={};
+ x.news.forEach(([h,t])=>{seq[h]=lotPlan(S.b[h],t,S.b[h].map((o,i)=>o||(col>=0&&i%N!==col)?-1:i).filter(i=>i>=0),d.length)});
+ busy=true;rolling={lot:seq,d,long};render();let i=0;const step=()=>{Object.entries(seq).forEach(([h,q])=>document.querySelectorAll('.house')[h]?.querySelectorAll('.w').forEach((e,j)=>e.classList.toggle('roll',j===q[i])));const last=i===d.length-1;beep([last?1175:440+i*(long?16:22)]);setTimeout(()=>{if(++i<d.length)return step();busy=false;rolling=null;push();S=x;save();render(true);boom()},d[i])};setTimeout(step,long?500:150)}
 const column=i=>{if(!busy&&colOpen(S.b[homeOf(S,S.up[0])],i).length)draw(x=>choose(x,i))};
-function reveal(){if(busy)return;act(()=>{S.show=1});beep([523,784],.15);touched=false;const r=S.round;setTimeout(()=>{if(S.ph==='raise'&&S.show&&S.round===r&&!touched&&!busy)draw(x=>commit(x,O))},2600)}
-function start(prac,keep){H=[];S.keep=keep||[];S.prac=prac;begin(S,T);save();rollWho();scrollTo(0,0)}
+function reveal(){if(busy)return;act(()=>{S.show=1});beep([523,784],.15);touched=false}
+function start(prac,keep){try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}H=[];S.keep=keep||[];S.prac=prac;begin(S,T);save();rollWho();scrollTo(0,0)}
+// 自動進行。場面ごとの持ち時間がなくなると、次へ進める。メニューを開いている間と通信が切れている間は止まる
+const AUTO={key:'',left:0,last:0};
+function autoPlan(){const off=p=>!net.on.includes(net.toks[p]),k=S.round+S.ph+(S.show?'s':'')+(S.prac?'p':'');
+ if(busy||rolling||S.ph==='setup'||S.ph==='win')return null;
+ if(S.ph==='choice')return [k,off(S.seeker)?8000:60000,()=>choice(rnd(S.cands.length))];
+ if(S.ph==='raise'&&!S.show)return [k,S.seat.every(p=>net.done(p)||off(p))?6000:45000,reveal];
+ if(S.ph==='raise')return [k+touched,touched?6000:2400,()=>draw(x=>commit(x,O))];
+ if(S.ph==='pick'){const o=ROW.filter(c=>colOpen(S.b[homeOf(S,S.up[0])],c).length);return [k,off(S.up[0])?5000:20000,()=>column(pickOne(o))]}
+ if(S.ph==='result')return [k,S.win.length?4500:S.up.length?3600:2600,main];
+ if(S.ph==='event')return [k,3000,main];
+ if(S.ph==='box'){const c=S.boxes.filter(x=>x!=null).length;if(boxFull(S))return [k+'f',1600,main];const free=S.boxes.map((x,i)=>x==null?i:-1).filter(i=>i>=0);return [k+c,off(S.tied[c])?4000:20000,()=>act(()=>takeBox(S,pickOne(free)))]}
+ return null}
+setInterval(()=>{if(!net)return;const now=Date.now(),dt=Math.min(1500,now-AUTO.last),a=autoPlan(),L=$('line');AUTO.last=now;if(!a){AUTO.key='';L.style.opacity=0;return}
+ const stop=$('app').classList.contains('menu')||document.querySelector('dialog[open]')||!net.up;if(a[0]!==AUTO.key){AUTO.key=a[0];AUTO.left=a[1]}else if(!stop)AUTO.left=Math.min(AUTO.left-dt,a[1]);
+ const long=a[1]>=15000;L.style.opacity=long&&!stop?1:0;L.style.width=Math.max(0,AUTO.left/a[1]*100)+'%';if(AUTO.left<=0&&!stop){AUTO.key='';a[2]()}},200);
 function main(){if(busy||$('go').disabled)return;
  if(S.ph==='raise'&&!S.show)return reveal();
  if(S.ph==='setup'){start(0);return}
@@ -2328,7 +2351,7 @@ function main(){if(busy||$('go').disabled)return;
  if(S.ph==='win'){hideWin=false;render();fan()}}
 function choice(i){if(busy||S.ph!=='choice'||!S.cands[i])return;act(()=>take(S,i));beep([659,880])}
 function person(p){if(busy)return;touched=true;if(S.ph==='ask'){if(p===S.seeker)return;act(()=>{S.guess=p;S.ph='raise'});beep([587])}else if(S.ph==='raise'&&S.show){S.ans[p]=!S.ans[p];save();render();beep([S.ans[p]?784:440])}}
-function undo(){if(busy||!H.length||S.ph==='setup')return;S=JSON.parse(H.pop());if(S.ph==='box')S.open=0;save();render()}
+function undo(){if(busy||!H.length||S.ph==='setup')return;S=JSON.parse(H.pop());mend();if(S.ph==='box')S.open=0;save();render()}
 $('village').addEventListener('click',e=>{const w=e.target.closest('[data-w]');if(w&&S.ph==='pick'){column(+w.dataset.w);return}const h=e.target.closest('button[data-p]');if(h)person(+h.dataset.p)});
 $('village').addEventListener('input',e=>{if(e.target.dataset.i){S.names[+e.target.dataset.i]=e.target.value;save()}});
 $('cands').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)choice(+b.dataset.c)});
@@ -2339,7 +2362,7 @@ $('oPick').onchange=e=>{O.pick=e.target.checked;save()};
 $('bSnd').onclick=()=>{O.snd=!O.snd;save();render();beep([784])};
 const noFull=()=>{$('bFull').textContent='全画面はF11キーで'};
 $('bFull').onclick=()=>{try{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(noFull)}catch(e){noFull()}};
-$('bMenu').onclick=()=>{const o=document.querySelector('header').classList.toggle('open');$('bMenu').textContent=o?'閉じる':'メニュー';$('bMenu').setAttribute('aria-expanded',o)};
+$('bMenu').onclick=()=>{const o=document.querySelector('header').classList.toggle('open');$('app').classList.toggle('menu',o);$('bMenu').textContent=o?'×':'≡';$('bMenu').setAttribute('aria-expanded',o)};
 let yes=null;const confirmIt=(h,p,y,f)=>{$('askH').textContent=h;$('askP').textContent=p;$('askYes').textContent=y;yes=f;$('dAsk').showModal()};
 $('askNo').onclick=()=>$('dAsk').close();$('askYes').onclick=()=>{$('dAsk').close();yes?.()};
 const again=()=>{if(busy)return;H=[];S=setup(S.names);hideWin=false;save();render();scrollTo(0,0)};
@@ -2358,21 +2381,23 @@ $('flakes').innerHTML=[...Array(26)].map((_,i)=>`<i style="left:${i*41%100}%;fon
 $('conf').innerHTML=[...Array(46)].map((_,i)=>`<i style="left:${i*37%100}%;background:${['#ffd45e','#fff','#7fd0bd','#0e3f3a'][i%4]};animation-duration:${3+i*7%5}s;animation-delay:-${i*5%8}s"></i>`).join('');
 // モニター側の通信。ルールはこのブラウザで動き、サーバーは中継だけをする
 S=setup([]);
+// 新しい版が公開されたら、つなぎ直したときに自分で開き直す
+const VER='399960bb29',fresher=v=>{if(!v||v===VER)return false;try{if(sessionStorage.getItem('party-bingo-ver')===v)return false;sessionStorage.setItem('party-bingo-ver',v)}catch(e){return false}location.reload();return true};
 const RK='party-bingo-room',R=(()=>{let r=null;try{r=JSON.parse(localStorage.getItem(RK))}catch(e){}if(!r?.code||!r?.key){const g=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');r={code:String(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000),key:g(32),toks:[]};try{localStorage.setItem(RK,JSON.stringify(r))}catch(e){}}return r})();
 KEY='party-bingo-'+R.code;
 const JOIN=location.origin+'/';
 net={toks:R.toks,on:[],ws:null,sent:{},up:false,over:false,
  keep(){try{localStorage.setItem(RK,JSON.stringify({...R,toks:this.toks}))}catch(e){}},
- lobby(){return S.names.map((x,i)=>`<div class="house${this.born===i?' born':''}" style="--c:${COL[i]}"><span class="roof">${ROOF}</span>${this.toks[i]?(this.on.includes(this.toks[i])?'':'<span class="tag seek">切断中</span>'):'<span class="tag seek">スマホなし</span>'}<span class="wall"><button class="off" data-off="${i}" aria-label="${esc(x)}を外す">外す</button><span class="plate"><input id="nm${i}" data-i="${i}" maxlength="12" autocomplete="off" aria-label="${i+1}人目の名前" value="${esc(x)}"></span></span></div>`).join('')},
+ lobby(){return S.names.map((x,i)=>`<div class="house${this.born===i?' born':''}" style="--c:${COL[i]}"><span class="roof">${ROOF}</span>${this.toks[i]?(this.on.includes(this.toks[i])?'':'<span class="tag seek">切断中</span>'):'<span class="tag seek">スマホなし</span>'}<span class="wall"><button class="off" data-off="${i}" aria-label="${esc(x)}を外す">×</button><span class="plate"><input id="nm${i}" data-i="${i}" maxlength="12" autocomplete="off" aria-label="${i+1}人目の名前" value="${esc(x)}"></span></span></div>`).join('')},
  badge(p){return this.toks[p]&&!this.on.includes(this.toks[p])&&S.ph!=='win'?'<span class="lost">切断中</span>':''},
  words(){return ['スマホで参加','',S.names.length?`${S.names.length}人`:'']},
  done(p){return S.ans[p]!=null&&S.guess[p]!=null},
  hand(){const t=this.toks[S.seeker];return !t||!this.on.includes(t)},
- raise(s,go){if(rolling)return ['','…'];if(S.show){const y=yesOf(S);return [y.length?names(y):'<b>だれもいない</b>','抽選']}const n=S.seat.filter(p=>this.done(p)).length;return ['',`締め切る（${n}/${S.names.length}）`]},
+ raise(s,go){if(rolling)return ['','…'];if(S.show)return [yesOf(S).length?'':'<b>だれもいない</b>','抽選'];return ['','締め切る']},
  view(p){const h=S.ph==='setup'?-1:homeOf(S,p),v={ph:S.ph,name:S.ph==='setup'?S.names[p]:nm(p),n:S.names.length};
   if(h<0)return v;Object.assign(v,{k:S.round+'/'+(S.cands||[]).map(c=>c.id).join(),round:S.round,topic:S.topic,c:COL[h],b:S.b[h],news:S.news.filter(x=>x[0]===h).map(x=>x[1]),who:nm(S.seeker),turn:S.seeker===p,dbl:S.dbl,bingo:bingo(S.b[h]).flat()});
   if(S.ph==='choice'){v.roll=!!rolling;if(v.turn&&!v.roll)v.cands=S.cands.map(c=>c.t);if(v.roll){v.turn=false;v.who=''}}
-  if(rolling?.lot){v.lot={t:rolling.lot[h]||[],all:S.b[h].map((o,i)=>o?-1:i).filter(i=>i>=0&&(S.ph!=='pick'||(rolling.lot[h]||[]).some(j=>j%N===i%N)))}}
+  if(rolling?.lot)v.lot={q:rolling.lot[h]||null,d:rolling.d,long:rolling.long};
   if(S.ph==='raise'){v.ans=S.ans[p]??null;v.gs=S.guess[p]??null;v.show=!!S.show;v.others=S.names.map((x,i)=>i).filter(i=>i!==p).map(i=>({p:i,name:nm(i)}))}
   v.prac=!!S.prac;if(S.ph==='raise'&&S.show)v.hit=hits(S).includes(p);if(S.ph==='pick'||S.ph==='result')v.hit=S.up.includes(p);
   if(S.ph==='pick'){v.mine=S.up[0]===p;v.solo=nm(S.up[0]);if(v.mine)v.cols=ROW.map(c=>colOpen(S.b[h],c).length>0)}
@@ -2401,9 +2426,9 @@ net={toks:R.toks,on:[],ws:null,sent:{},up:false,over:false,
  start(){let wait=400,last=0;const go=()=>{if(this.over)return;const w=this.ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/monitor/ws/'+R.code);let alive=true;
    const dead=()=>{if(!alive)return;alive=false;clearInterval(beat);if(this.ws===w){this.up=false;$('net').hidden=this.over;setTimeout(go,wait);wait=Math.min(wait*1.6,4000)}};
    const beat=setInterval(()=>{if(Date.now()-last>25000){try{w.close()}catch(e){}dead()}else if(w.readyState===1)w.send('ping')},8000);last=Date.now();
-   w.onopen=()=>w.send(JSON.stringify({t:'host',key:R.key}));
+   w.onopen=()=>w.send(JSON.stringify({t:'host',key:R.key,ver:VER}));
    w.onmessage=e=>{last=Date.now();if(e.data==='pong')return;const m=JSON.parse(e.data);
-    if(m.t==='ok'){this.up=true;wait=400;$('net').hidden=true;this.sent={};this.sync()}
+    if(m.t==='ok'){if(fresher(m.ver))return;this.up=true;wait=400;$('net').hidden=true;this.sent={};this.sync()}
     if(m.t==='on'){this.on=m.on;const f=document.activeElement?.id;if(!(S.ph==='setup'&&/^nm/.test(f||'')))render()}
     if(m.t==='act')this.act(m.from,m.m||{});
     if(m.t==='deny'&&!S.names.length){try{localStorage.removeItem(RK)}catch(x){}location.reload();return}
