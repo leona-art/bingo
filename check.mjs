@@ -14,7 +14,7 @@ const link = (path, first, headers) => new Promise((ok, ng) => {
   w.onopen = () => { w.send(JSON.stringify(first)); ok({ send: (m) => w.send(JSON.stringify(m)), until }); };
 });
 try {
-  const home = await fetch(base + '/'); if (!home.ok || !(await home.text()).includes('名前と合言葉')) fail('参加者の画面が開けません (' + home.status + ')');
+  const home = await fetch(base + '/'); if (!home.ok || !(await home.text()).includes('party-bingo-me')) fail('参加者の画面が開けません (' + home.status + ')');
   const locked = await fetch(base + '/monitor'); if (locked.status !== 401) fail('モニターの画面に認証がかかっていません (' + locked.status + ')');
   const basic = (p) => 'Basic ' + Buffer.from('bingo:' + p).toString('base64');
   const wrong = await fetch(base + '/monitor', { headers: { authorization: basic(pass + 'x') } }); if (wrong.status !== 401) fail('違うパスワードでモニターが開きました');
