@@ -1,0 +1,8 @@
+{
+  "name": "party-bingo",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": { "dev": "wrangler dev", "check:build": "wrangler deploy --dry-run", "deploy": "wrangler deploy", "check": "node check.mjs" },
+  "devDependencies": { "wrangler": "4.177.0" }
+}
