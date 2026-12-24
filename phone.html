@@ -48,17 +48,18 @@ button.house:hover .plate{box-shadow:inset 0 0 0 2cqi var(--lamp)}
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),san=n=>/(さん|くん|君|ちゃん|様|部長|課長|社長|専務|常務|係長|主任)$/.test(n)?n:n+'さん';
-const CODE=location.pathname.split('/')[2]||'',K='party-bingo-me-'+CODE,ROOF=`<svg viewBox="0 0 200 54" preserveAspectRatio="none" aria-hidden="true"><path d="M148 6h20v30h-20z" fill="#7b3a33"/><path d="M144 2h28v8h-28z" fill="#fff"/><path d="M0 54 38 10h124l38 44z" fill="#4a2b2a"/><path d="M34 14Q38 4 50 4h100q12 0 16 10l22 26q-10 12-22 2-12 10-24 0-12 12-26 0-12 10-24 0-14 12-28 0-14 10-26 0-14 8-26-2z" fill="#fff"/></svg>`;
+const K='party-bingo-me',ROOF=`<svg viewBox="0 0 200 54" preserveAspectRatio="none" aria-hidden="true"><path d="M148 6h20v30h-20z" fill="#7b3a33"/><path d="M144 2h28v8h-28z" fill="#fff"/><path d="M0 54 38 10h124l38 44z" fill="#4a2b2a"/><path d="M34 14Q38 4 50 4h100q12 0 16 10l22 26q-10 12-22 2-12 10-24 0-12 12-26 0-12 10-24 0-14 12-28 0-14 10-26 0-14 8-26-2z" fill="#fff"/></svg>`;
 let me=null;try{me=JSON.parse(localStorage.getItem(K))}catch(e){}
-if(!me?.tok){me={tok:[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join(''),name:''};keep()}
+if(!me?.tok){me={tok:[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join(''),name:'',code:'',joined:false};keep()}
 function keep(){try{localStorage.setItem(K,JSON.stringify(me))}catch(e){}}
-let v=null,ws=null,up=false,host=false,over=false,last=0,wait=300,shown='',lit='';
+let err='',want=false,v=null,ws=null,up=false,host=false,over=false,last=0,wait=300,shown='',lit='';
 const send=m=>{if(ws?.readyState===1){ws.send(JSON.stringify({t:'act',m:{...m,k:v?.k}}));navigator.vibrate?.(20)}};
 function paint(){
  let k='',h='',s='',a='',home=false;const p=v?.ph,x=v||{};document.body.className='';
- if(over){h='この部屋は終わりました';s='遊んでくれてありがとうございました';shown=''}
- else if(!v||p==='new'){k='人探しビンゴ';h='呼び名を入れてください';s='モニターと参加者の画面に出ます';a='<form id="f"><label for="nm">呼び名（12文字まで）</label><input id="nm" maxlength="12" autocomplete="nickname" enterkeyhint="done"><button>参加する</button></form>'}
- else if(p==='late'){h='もう始まっています';s='途中で切れた人は、同じ呼び名を入れると戻れます';a='<button data-a="re">呼び名を入れる</button>'}
+ if(over){h='この部屋は終わりました';s='遊んでくれてありがとうございました';a='<button data-a="back">別の部屋に入る</button>'}
+ else if(want){h='入っています';s=up&&!host?'モニターの接続を待っています':'少しだけお待ちください'}
+ else if(!v||p==='new'){k='人探しビンゴ';h='名前と合言葉を入れてください';s=err||'合言葉は、モニターに出ている4つの数字です';a='<form id="f"><label for="nm">名前（12文字まで）</label><input id="nm" maxlength="12" autocomplete="nickname"><label for="cd">合言葉</label><input id="cd" maxlength="8" inputmode="numeric" autocomplete="off" enterkeyhint="go"><button>参加する</button></form>'}
+ else if(p==='late'){h='もう始まっています';s='途中で切れた人は、同じ名前を入れると戻れます';a='<button data-a="re">名前を入れる</button>'}
  else if(p==='full'){h='満員です';s='この部屋は8人までです'}
  else if(p==='setup'){k=san(x.name);h='参加できました';s=`いま${x.n}人。始まるまでお待ちください`}
  else{home=true;k=`${x.round}問目${x.dbl&&p!=='event'?'（あかり2倍）':''}`;h=x.topic;
@@ -71,17 +72,17 @@ function paint(){
   if(x.win){k='ビンゴ！';h=x.win==='me'?'4つ並びました！':x.win==='tie'?'同時にそろいました':'ビンゴが出ました';s='モニターを見てください'}
   if(p==='box'){k='最後の勝負';h=x.box?'箱を1つ選んでください':x.next?`${san(x.next)}が選んでいます`:'箱を開けます';s=x.box?'当たりは1つだけです':'モニターを見てください';a=x.box?'<div class="two">'+x.boxes.map((b,i)=>`<button data-a="box" data-i="${i}"${b!=null?' disabled':''}>${b!=null?esc(b):(i+1)+'番の箱'}</button>`).join('')+'</div>':''}
   if(p==='win'){k='';h=x.me?'プレゼントはあなたのものです！':`プレゼントは${san(x.winner)}`;s=x.me?'おめでとうございます！':'おめでとう！';if(x.me)document.body.className='win'}}
- if(a.includes('id="f"')&&$('f')&&!over){}else{$('kick').textContent=k;$('h').textContent=h;$('sub').textContent=s;if(shown!==a){$('acts').innerHTML=a;shown=a;const f=$('f');if(f){$('nm').value=me.name||'';f.onsubmit=e=>{e.preventDefault();const n=$('nm').value.trim();if(!n)return;me.name=n;keep();send({a:'join',name:n});f.querySelector('button').textContent='送りました'}}}}
+ if(a.includes('id="f"')&&$('f')&&!over){$('sub').textContent=s}else{$('kick').textContent=k;$('h').textContent=h;$('sub').textContent=s;if(shown!==a){$('acts').innerHTML=a;shown=a;const f=$('f');if(f){$('nm').value=me.name||'';f.onsubmit=e=>{e.preventDefault();const n=$('nm').value.trim(),c=$('cd').value.normalize('NFKC').replace(/\D/g,'');if(!n||c.length!==4){err=!n?'名前を入れてください':'合言葉は4つの数字です';paint();return}me.name=n;me.code=c;me.joined=false;keep();err='';want=true;over=false;v=null;const o=ws;ws=null;try{o?.close()}catch(x){}wait=300;document.activeElement?.blur();paint();open()}}}}
  if(home){const now=x.k+p+x.news.join(),fresh=lit!==now;lit=now;$('home').innerHTML=`<div class="house" style="--c:${x.c}"><span class="roof">${ROOF}</span>${x.bingo.length?'<span class="tag">ビンゴ！</span>':''}<span class="wall"><span class="grid">${x.b.map((o,i)=>`<span class="w${o?' on':''}${fresh&&x.news.includes(i)?' new':''}${x.bingo.includes(i)?' line':''}"></span>`).join('')}${p==='pick'&&x.mine?`<span class="cols">${x.cols.map((o,c)=>`<button data-a="col" data-i="${c}" aria-label="左から${c+1}列目"${o?'':' disabled'}>${c+1}</button>`).join('')}</span>`:''}</span><span class="plate"><b style="--l:${Math.max(3,[...x.name].length)}">${esc(x.name)}</b></span></span></div>`}else $('home').innerHTML='';
- $('net').hidden=over||(up&&host);$('net').textContent=up?'モニターの接続を待っています':'通信が切れました。つなぎ直しています'}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const d=b.dataset;if(d.a==='re'){v={ph:'new'};paint();return}if(d.a==='ans'){send({a:'ans',v:d.v==='1'});return}send({a:d.a,i:+d.i})});
+ $('net').hidden=over||want||!me.joined||(up&&host);$('net').textContent=up?'モニターの接続を待っています':'通信が切れました。つなぎ直しています'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const d=b.dataset;if(d.a==='back'){over=false;me.code='';keep();v=null;paint();return}if(d.a==='re'){v={ph:'new'};paint();return}if(d.a==='ans'){send({a:'ans',v:d.v==='1'});return}send({a:d.a,i:+d.i})});
 let timer=0;
-function open(){if(over)return;clearTimeout(timer);const w=ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/ws/'+CODE);last=Date.now();
+function open(){if(over||!me.code||!(want||me.joined))return;clearTimeout(timer);const w=ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/ws/'+me.code);last=Date.now();
  const dead=()=>{if(ws!==w)return;ws=null;up=false;paint();timer=setTimeout(open,wait);wait=Math.min(wait*1.6,4000)};
  w.onopen=()=>w.send(JSON.stringify({t:'me',tok:me.tok}));
- w.onmessage=e=>{last=Date.now();if(e.data==='pong')return;const m=JSON.parse(e.data);if(m.t==='ok'){up=true;wait=300;host=m.host;if(m.v)v=m.v}if(m.t==='host')host=m.up;if(m.t==='v')v=m.v;if(m.t==='gone'){over=true;try{localStorage.removeItem(K)}catch(x){}}paint()};
+ w.onmessage=e=>{last=Date.now();if(e.data==='pong')return;const m=JSON.parse(e.data);if(m.t==='ok'){up=true;wait=300;host=m.host;if(m.v)v=m.v}if(m.t==='host')host=m.up;if((m.t==='ok'&&host||m.t==='host'&&host)&&want)w.send(JSON.stringify({t:'act',m:{a:'join',name:me.name}}));if(m.t==='v'){v=m.v;want=false;me.joined=!['new','late','full'].includes(v.ph);keep()}if(m.t==='gone'){if(me.joined)over=true;else{err='合言葉が違います。モニターをもう一度見てください'}want=false;v=null;me.joined=false;me.code='';keep()}paint()};
  w.onclose=w.onerror=dead}
-function check(){if(over)return;if(!ws||ws.readyState>1){wait=300;open();return}const w=ws,t=Date.now();if(w.readyState===1)w.send('ping');setTimeout(()=>{if(ws===w&&last<t){ws=null;up=false;try{w.close()}catch(e){}wait=300;open();paint()}},3000)}
+function check(){if(over||!me.code||!(want||me.joined))return;if(!ws||ws.readyState>1){wait=300;open();return}const w=ws,t=Date.now();if(w.readyState===1)w.send('ping');setTimeout(()=>{if(ws===w&&last<t){ws=null;up=false;try{w.close()}catch(e){}wait=300;open();paint()}},3000)}
 setInterval(()=>{if(!document.hidden)check()},10000);
 addEventListener('visibilitychange',()=>{if(!document.hidden)check()});addEventListener('pageshow',e=>{if(e.persisted)check()});addEventListener('online',check);
 paint();open();

@@ -2147,7 +2147,7 @@ var qrcode = function() {
 <script>
 {
 //ENGINE: ルール。画面に触らないので、ここだけ取り出して自動で回せる
-const N=4,LINES=(()=>{const L=[],r=[0,1,2,3];r.forEach(i=>{L.push(r.map(j=>i*N+j));L.push(r.map(j=>j*N+i))});L.push(r.map(j=>j*5));L.push(r.map(j=>3+j*3));return L})();
+const N=4,ROW=[...Array(N).keys()],LINES=(()=>{const L=[];ROW.forEach(i=>{L.push(ROW.map(j=>i*N+j));L.push(ROW.map(j=>j*N+i))});L.push(ROW.map(j=>j*(N+1)));L.push(ROW.map(j=>(j+1)*(N-1)));return L})();
 const TEMP=['トナカイ','ゆきだるま','もみのき','ろうそく','くつした','リース','ベル','そり'];
 const DEF=`今年、海外に行った人
 今年、映画館で3本以上観た人
@@ -2212,7 +2212,7 @@ function deal(S,T){if(!T.length)T=DEF;const old=S.cands?S.cands.map(c=>c.id):[];
 function take(S,i){const t=S.cands[i];if(!t)return;S.topic=t.t;S.used.push(t.id);S.ph='ask'}
 function light(S,p,k){const h=homeOf(S,p),c=mix(S.b[h].map((x,i)=>x?-1:i).filter(i=>i>=0)).slice(0,k);c.forEach(i=>{S.b[h][i]=1;S.news.push([h,i])})}
 function commit(S,o){const k=S.dbl?2:1;S.news=[];if(S.up.length===1&&o.pick&&lit(S.b[homeOf(S,S.up[0])])<N*N){S.ph='pick';S.left=k;return}S.up.forEach(p=>light(S,p,k));settle(S)}
-const colOpen=(b,c)=>[0,1,2,3].map(r=>r*N+c).filter(i=>!b[i]);
+const colOpen=(b,c)=>ROW.map(r=>r*N+c).filter(i=>!b[i]);
 function choose(S,c){const h=homeOf(S,S.up[0]),o=mix(colOpen(S.b[h],c)).slice(0,S.left);if(!o.length)return;o.forEach(i=>{S.b[h][i]=1;S.news.push([h,i])});settle(S)}
 function settle(S){S.hit=S.guess!=null&&S.up.includes(S.guess)?1:0;if(S.hit)light(S,S.seeker,S.dbl?2:1);S.dbl=0;S.ph='result';S.win=winners(S)}
 const evDue=(S,o)=>o.ev&&!S.win.length&&S.ph==='result'&&S.round%3===0;
@@ -2245,7 +2245,7 @@ let fresh=false,hideWin=false,busy=false;
 function houses(){
  if(S.ph==='setup')return net?net.lobby():S.names.map((x,i)=>`<div class="house" style="--c:${COL[i]}"><span class="roof">${ROOF}</span><span class="wall"><span class="grid">${[...Array(8).keys()].map(k=>`<i class="w${(k*7+i*5)%16<5?' on':''}"></i>`).join('')}</span><span class="plate"><input id="nm${i}" data-i="${i}" maxlength="12" autocomplete="off" aria-label="${i+1}人目の名前" placeholder="${TEMP[i]}" value="${esc(x)}"></span></span></div>`).join('');
  return S.b.map((b,h)=>{const p=S.seat[h],pk=S.ph==='pick'&&S.up[0]===p,won=bingo(b).flat(),near=won.length?[]:LINES.filter(l=>l.filter(i=>!b[i]).length===1).map(l=>l.find(i=>!b[i]));
- const cell=b.map((x,i)=>{const d=S.news.findIndex(n=>n[0]===h&&n[1]===i),c=`w${x?' on':''}${d>=0&&fresh?' new':''}${near.includes(i)?' hot':''}${won.includes(i)?' line':''}`;return `<span class="${c}" style="--d:${Math.max(d,0)}"></span>`}).join('')+(pk?`<span class="cols">${[0,1,2,3].map(c=>`<button data-w="${c}" aria-label="左から${c+1}列目"${colOpen(b,c).length?'':' disabled'}>${c+1}</button>`).join('')}</span>`:'');
+ const cell=b.map((x,i)=>{const d=S.news.findIndex(n=>n[0]===h&&n[1]===i),c=`w${x?' on':''}${d>=0&&fresh?' new':''}${near.includes(i)?' hot':''}${won.includes(i)?' line':''}`;return `<span class="${c}" style="--d:${Math.max(d,0)}"></span>`}).join('')+(pk?`<span class="cols">${ROW.map(c=>`<button data-w="${c}" aria-label="左から${c+1}列目"${colOpen(b,c).length?'':' disabled'}>${c+1}</button>`).join('')}</span>`:'');
  const hid=net&&S.ph==='raise'&&!S.show,up=!hid&&(S.ph==='raise'||S.ph==='pick')&&S.up.includes(p);
  const tag=won.length?'<span class="tag">ビンゴ！</span>':up?'<span class="tag">はい！</span>':hid&&S.ans[p]!=null?'<span class="tag done">回答ずみ</span>':S.ph==='raise'&&S.guess===p?'<span class="tag seek">指名</span>':['choice','ask','raise'].includes(S.ph)&&S.seeker===p?'<span class="tag seek">順番</span>':'';
  const can=(S.ph==='ask'&&p!==S.seeker)||S.ph==='raise',t=can?'button':'div';
@@ -2324,21 +2324,21 @@ $('flakes').innerHTML=[...Array(26)].map((_,i)=>`<i style="left:${i*41%100}%;fon
 $('conf').innerHTML=[...Array(46)].map((_,i)=>`<i style="left:${i*37%100}%;background:${['#ffd45e','#fff','#7fd0bd','#0e3f3a'][i%4]};animation-duration:${3+i*7%5}s;animation-delay:-${i*5%8}s"></i>`).join('');
 // モニター側の通信。ルールはこのブラウザで動き、サーバーは中継だけをする
 S=setup([]);
-const RK='party-bingo-room',R=(()=>{let r=null;try{r=JSON.parse(localStorage.getItem(RK))}catch(e){}if(!r?.code||!r?.key){const g=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');r={code:g(7),key:g(32),toks:[]};try{localStorage.setItem(RK,JSON.stringify(r))}catch(e){}}return r})();
+const RK='party-bingo-room',R=(()=>{let r=null;try{r=JSON.parse(localStorage.getItem(RK))}catch(e){}if(!r?.code||!r?.key){const g=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');r={code:String(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000),key:g(32),toks:[]};try{localStorage.setItem(RK,JSON.stringify(r))}catch(e){}}return r})();
 KEY='party-bingo-'+R.code;
-const JOIN=location.origin+'/r/'+R.code;
+const JOIN=location.origin+'/';
 net={toks:R.toks,on:[],ws:null,sent:{},up:false,over:false,
  keep(){try{localStorage.setItem(RK,JSON.stringify({...R,toks:this.toks}))}catch(e){}},
- lobby(){return S.names.map((x,i)=>`<div class="house" style="--c:${COL[i]}"><span class="roof">${ROOF}</span><span class="tag ${this.toks[i]?'done':'seek'}">${this.toks[i]?(this.on.includes(this.toks[i])?'参加中':'切断中'):'スマホなし'}</span><span class="wall"><button class="off" data-off="${i}" aria-label="${esc(x)}を外す">外す</button><span class="plate"><input id="nm${i}" data-i="${i}" maxlength="12" autocomplete="off" aria-label="${i+1}人目の名前" value="${esc(x)}"></span></span></div>`).join('')},
+ lobby(){return S.names.map((x,i)=>`<div class="house${this.born===i?' born':''}" style="--c:${COL[i]}"><span class="roof">${ROOF}</span><span class="tag ${this.toks[i]?'done':'seek'}">${this.toks[i]?(this.on.includes(this.toks[i])?'参加中':'切断中'):'スマホなし'}</span><span class="wall"><button class="off" data-off="${i}" aria-label="${esc(x)}を外す">外す</button><span class="plate"><input id="nm${i}" data-i="${i}" maxlength="12" autocomplete="off" aria-label="${i+1}人目の名前" value="${esc(x)}"></span></span></div>`).join('')},
  badge(p){return this.toks[p]&&!this.on.includes(this.toks[p])&&S.ph!=='win'?'<span class="lost">切断中</span>':''},
- words(){return ['スマホでQRコードを読み取って、呼び名を入れてください','',S.names.length?`${S.names.length}人が入りました。全員そろったら始めます`:'ここに、入った人の家が建ちます']},
+ words(){return ['スマホでQRコードを読み取り、名前と合言葉を入れてください','',S.names.length?`${S.names.length}人が入りました。全員そろったら始めます`:'ここに、入った人の家が建ちます']},
  raise(s,go){if(S.show)return ['当てはまる人が出そろいました。違うときは、家を押して直せます',go];const n=Object.keys(S.ans).length;return [(S.guess!=null?`${names([S.seeker])}の予想は${names([S.guess])}。`:'')+'スマホで答えてください',`答えを見る（${n}/${S.names.length}人）`]},
  view(p){const h=S.ph==='setup'?-1:homeOf(S,p),v={ph:S.ph,name:S.ph==='setup'?S.names[p]:nm(p),n:S.names.length};
   if(h<0)return v;Object.assign(v,{k:S.round+'/'+(S.cands||[]).map(c=>c.id).join(),round:S.round,topic:S.topic,c:COL[h],b:S.b[h],news:S.news.filter(x=>x[0]===h).map(x=>x[1]),who:nm(S.seeker),turn:S.seeker===p,dbl:S.dbl,bingo:bingo(S.b[h]).flat()});
   if(S.ph==='choice'&&v.turn)v.cands=S.cands.map(c=>c.t);
   if(S.ph==='ask'&&v.turn)v.others=S.seat.filter(x=>x!==p).map(x=>({p:x,name:nm(x)}));
   if(S.ph==='raise'){v.ans=S.ans[p]??null;v.show=!!S.show;v.guess=S.guess==null?null:nm(S.guess);v.named=S.guess===p}
-  if(S.ph==='pick'){v.mine=S.up[0]===p;v.solo=nm(S.up[0]);if(v.mine)v.cols=[0,1,2,3].map(c=>colOpen(S.b[h],c).length>0)}
+  if(S.ph==='pick'){v.mine=S.up[0]===p;v.solo=nm(S.up[0]);if(v.mine)v.cols=ROW.map(c=>colOpen(S.b[h],c).length>0)}
   if(S.ph==='event')v.ev=[EV[S.ev.e][0],EV[S.ev.e][1]().replace(/<[^>]*>/g,'').replace(/&#(\d+);/g,(m,c)=>String.fromCharCode(c))];
   if(S.win?.length&&(S.ph==='result'||S.ph==='event'))v.win=S.win.length>1?'tie':S.win[0]===p?'me':'other';
   if(S.ph==='box'){const c=S.boxes.filter(x=>x!=null).length;v.boxes=S.boxes.map(x=>x==null?null:nm(x));v.box=S.tied[c]===p;v.next=S.tied[c]!=null&&!boxFull(S)?nm(S.tied[c]):null}
@@ -2352,14 +2352,14 @@ net={toks:R.toks,on:[],ws:null,sent:{},up:false,over:false,
    const list=S.ph==='setup'?S.names:S.temp,same=list.findIndex((x,i)=>x===name&&!this.on.includes(this.toks[i]));
    if(same>=0){this.toks[same]=t;this.keep();render();return}
    if(S.ph!=='setup')return this.tell(t,{ph:'late'});if(S.names.length>=8)return this.tell(t,{ph:'full'});
-   let nn=name,i=2;while(S.names.includes(nn))nn=name.slice(0,11)+i++;S.names.push(nn);this.toks.push(t);this.keep();save();render();beep([784,988]);return}
+   let nn=name,i=2;while(S.names.includes(nn))nn=name.slice(0,11)+i++;S.names.push(nn);this.born=S.names.length-1;this.toks.push(t);this.keep();save();render();beep([784,988]);return}
   if(p<0)return this.tell(t,{ph:'new'});if(busy||S.ph==='setup'||m.k!==this.view(p).k)return;
   if(m.a==='choice'&&S.ph==='choice'&&S.seeker===p&&Number.isInteger(m.i))return choice(m.i);
   if(m.a==='guess'&&S.ph==='ask'&&S.seeker===p&&S.seat.includes(m.i)&&m.i!==p)return person(m.i);
   if(m.a==='ans'&&S.ph==='raise'&&!S.show){S.ans[p]=!!m.v;S.up=S.up.filter(x=>x!==p);if(m.v)S.up.push(p);if(S.names.every((x,i)=>S.ans[i]!=null)){S.show=1;beep([523,784],.15)}save();render();return}
-  if(m.a==='col'&&S.ph==='pick'&&S.up[0]===p&&[0,1,2,3].includes(m.i)){if(!colOpen(S.b[homeOf(S,p)],m.i).length)return;act(()=>choose(S,m.i),true);chime();return}
+  if(m.a==='col'&&S.ph==='pick'&&S.up[0]===p&&ROW.includes(m.i)){if(!colOpen(S.b[homeOf(S,p)],m.i).length)return;act(()=>choose(S,m.i),true);chime();return}
   if(m.a==='box'&&S.ph==='box'&&!S.open&&S.tied[S.boxes.filter(x=>x!=null).length]===p&&S.boxes[m.i]===null){act(()=>takeBox(S,m.i));beep([659])}},
- start(){let wait=400,last=0;const go=()=>{if(this.over)return;const w=this.ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/ws/'+R.code);let alive=true;
+ start(){let wait=400,last=0;const go=()=>{if(this.over)return;const w=this.ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/monitor/ws/'+R.code);let alive=true;
    const dead=()=>{if(!alive)return;alive=false;clearInterval(beat);if(this.ws===w){this.up=false;$('net').hidden=this.over;setTimeout(go,wait);wait=Math.min(wait*1.6,4000)}};
    const beat=setInterval(()=>{if(Date.now()-last>25000){try{w.close()}catch(e){}dead()}else if(w.readyState===1)w.send('ping')},8000);last=Date.now();
    w.onopen=()=>w.send(JSON.stringify({t:'host',key:R.key}));
@@ -2367,14 +2367,15 @@ net={toks:R.toks,on:[],ws:null,sent:{},up:false,over:false,
     if(m.t==='ok'){this.up=true;wait=400;$('net').hidden=true;this.sent={};this.sync()}
     if(m.t==='on'){this.on=m.on;const f=document.activeElement?.id;if(!(S.ph==='setup'&&/^nm/.test(f||'')))render()}
     if(m.t==='act')this.act(m.from,m.m||{});
+    if(m.t==='deny'&&!S.names.length){try{localStorage.removeItem(RK)}catch(x){}location.reload();return}
     if(m.t==='replaced'||m.t==='deny'){this.over=true;$('net').hidden=false;$('net').textContent=m.t==='deny'?'この部屋は使えません。ページを開き直してください':'別の画面でモニターが開かれたので、この画面は止まっています'}};
    w.onclose=w.onerror=dead};go()},
 };
 const mk=(id,t,f)=>{const b=document.createElement('button');b.id=id;b.textContent=t;b.onclick=f;$('bNew').after(b);return b};
 const q=qrcode(0,'M');q.addData(JOIN);q.make();const QR=q.createSvgTag({cellSize:4,margin:12,scalable:true});
-document.head.insertAdjacentHTML('beforeend',`<style>#qr{display:none}#qr>div{flex:none}#app[data-ph=setup] #village{width:min(100% - 32px,128vh)}#app[data-ph=setup] #stage{gap:4px;padding-top:0}#qr ol{margin:0;padding-left:1.4em;text-align:left;font-weight:700;font-size:clamp(17px,min(1.6vw,2.9vh),32px);line-height:1.4;max-width:32em}#prep{grid-template-columns:minmax(0,1fr)!important;justify-items:center}#prep>div:last-child{display:flex;flex-wrap:wrap;gap:4px 28px;justify-content:center;align-items:center}@media(max-width:600px){#app[data-ph=setup] #qr{flex-direction:column}}#app[data-ph=setup] #qr{display:flex;align-items:center;gap:3vw}#qr div,#dQr div{background:#fff;border-radius:12px;padding:6px}#qr svg{display:block;width:min(27vh,60vw);height:min(27vh,60vw)}#dQr svg{display:block;width:min(56vh,80vw);height:min(56vh,80vw)}#dQr{text-align:center}#dQr div{display:inline-block}#net{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:30;background:var(--lamp);color:var(--ink);font-weight:900;padding:8px 18px;border-radius:99px}.lost{position:absolute;left:50%;top:44cqi;transform:translateX(-50%);background:#12302ce6;color:#fff;font-weight:700;font-size:max(13px,10cqi);padding:.2em .7em;border-radius:99px;white-space:nowrap}.off{background:#ffffffd9;color:var(--ink);font-size:max(14px,9cqi);min-height:40px;padding:0 1em}#village:empty{min-height:60px}#join{font-weight:900;font-size:clamp(18px,2vw,34px);overflow-wrap:anywhere}</style>`);
-$('say').insertAdjacentHTML('beforebegin',`<div id="qr"><div>${QR}</div><ol><li>順番の人がお題を1つ選び、当てはまりそうな人を1人指名します。</li><li>全員がスマホで「当てはまる」か答えます。当てはまる人の窓に、あかりが1つ。指名が当たれば、選んだ人にも1つ。</li><li>あかりが縦、横、ななめに4つ並んだ人の勝ちです。</li></ol></div>`);
-document.body.insertAdjacentHTML('beforeend',`<p id="net" hidden role="status">通信が切れました。つなぎ直しています</p><dialog id="dQr"><h2>参加用のQRコード</h2><div>${QR}</div><p id="join"></p><p>途中で切れた人は、同じ呼び名を入れると戻れます。</p><div class="foot"><button id="qClose" class="red">閉じる</button></div></dialog>`);
+document.head.insertAdjacentHTML('beforeend',`<style>#qr{display:none}#qr>div{flex:none}#app[data-ph=setup] #village{width:min(100% - 32px,128vh)}#app[data-ph=setup] #stage{gap:4px;padding-top:0}#qr ol{margin:0;padding-left:1.4em;text-align:left;font-weight:700;font-size:clamp(17px,min(1.6vw,2.9vh),32px);line-height:1.4;max-width:26em}#prep{grid-template-columns:minmax(0,1fr)!important;justify-items:center}#prep>div:last-child{display:flex;flex-wrap:wrap;gap:4px 28px;justify-content:center;align-items:center}@media(max-width:600px){#app[data-ph=setup] #qr{flex-direction:column}}#app[data-ph=setup] #qr{display:flex;align-items:center;gap:3vw}#pass{font-weight:900;font-size:clamp(20px,3.4vh,36px);line-height:1.1;text-align:center;color:var(--lamp)}#pass b{display:block;color:#fff;font-size:min(15vh,11vw);line-height:1.05;letter-spacing:.04em}.born{animation:born .7s cubic-bezier(.2,1.5,.4,1) both}@keyframes born{from{transform:translateY(60%) scale(.3);opacity:0}}#qr div:not(#pass),#dQr div{background:#fff;border-radius:12px;padding:6px}#qr svg{display:block;width:min(27vh,60vw);height:min(27vh,60vw)}#dQr svg{display:block;width:min(56vh,80vw);height:min(56vh,80vw)}#dQr{text-align:center}#dQr div{display:inline-block}#net{position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:30;background:var(--lamp);color:var(--ink);font-weight:900;padding:8px 18px;border-radius:99px}.lost{position:absolute;left:50%;top:44cqi;transform:translateX(-50%);background:#12302ce6;color:#fff;font-weight:700;font-size:max(13px,10cqi);padding:.2em .7em;border-radius:99px;white-space:nowrap}.off{background:#ffffffd9;color:var(--ink);font-size:max(14px,9cqi);min-height:40px;padding:0 1em}#village:empty{min-height:60px}#join{font-weight:900;font-size:clamp(18px,2vw,34px);overflow-wrap:anywhere}</style>`);
+$('say').insertAdjacentHTML('beforebegin',`<div id="qr"><div>${QR}</div><div id="pass">合言葉<b>${R.code}</b></div><ol><li>順番の人がお題を1つ選び、当てはまりそうな人を1人指名します。</li><li>全員がスマホで「当てはまる」か答えます。当てはまる人の窓に、あかりが1つ。指名が当たれば、選んだ人にも1つ。</li><li>あかりが縦、横、ななめに4つ並んだ人の勝ちです。</li></ol></div>`);
+document.body.insertAdjacentHTML('beforeend',`<p id="net" hidden role="status">通信が切れました。つなぎ直しています</p><dialog id="dQr"><h2>参加用のQRコード</h2><div>${QR}</div><p id="join"></p><p>合言葉は <b>${R.code}</b> です。途中で切れた人は、同じ名前を入れると戻れます。</p><div class="foot"><button id="qClose" class="red">閉じる</button></div></dialog>`);
 $('join').textContent=JOIN.replace(/^https?:\/\//,'');$('qClose').onclick=()=>$('dQr').close();
 mk('bWipe','終了して消す',()=>confirmIt('この部屋を消しますか？','呼び名と盤をすべて消し、参加者のスマホも終了します。元には戻せません。','消す',()=>{net.send({t:'end'});net.over=true;setTimeout(()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(RK)}catch(e){}location.reload()},700)}));
 mk('bQr','参加QR',()=>$('dQr').showModal());$('more').textContent='スマホなしの人を足す';

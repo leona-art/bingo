@@ -9,16 +9,45 @@ const page = (html) => new Response(html, { headers: {
   'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY',
 } });
 
+// 参加者は /、モニターは /monitor。モニターの画面と通信は Basic認証(ユーザー名 bingo)で守る。
+const USER = 'bingo', DAY = 86400e3, enc = new TextEncoder();
+const hmac = async (key, text) => {
+  const k = await crypto.subtle.importKey('raw', enc.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return [...new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(text)))].map((x) => x.toString(16).padStart(2, '0')).join('');
+};
+const same = (a, b) => { let d = a.length ^ b.length; for (let i = 0; i < b.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+async function basicOk(req, pass) {
+  const [kind, value] = (req.headers.get('authorization') || '').split(' ');
+  if (!/^basic$/i.test(kind) || !value) return false;
+  let text; try { text = new TextDecoder().decode(Uint8Array.from(atob(value), (c) => c.charCodeAt(0))); } catch { return false; }
+  return same(await hmac(pass, 'login ' + text), await hmac(pass, 'login ' + USER + ':' + pass));
+}
+// WebSocket に Basic認証を付けないブラウザがあるので、認証済みの画面を配るときに期限つきのクッキーも渡す
+async function cookieOk(req, pass) {
+  const m = /(?:^|;\s*)monitor=(\d+)\.([0-9a-f]{64})(?:;|$)/.exec(req.headers.get('cookie') || '');
+  return !!m && +m[1] > Date.now() && same(m[2], await hmac(pass, 'cookie ' + m[1]));
+}
+
 export default {
   async fetch(req, env) {
-    const url = new URL(req.url), [, a, code] = url.pathname.split('/');
-    if (a === '') return page(monitor);
-    if (!/^[a-z0-9]{7}$/.test(code || '')) return new Response('ページが見つかりません', { status: 404 });
-    if (a === 'r') return page(phone);
-    if (a === 'ws' && req.headers.get('upgrade') === 'websocket') {
+    const url = new URL(req.url), path = url.pathname.replace(/(.)\/$/, '$1');
+    const room = /^\/(monitor\/)?ws\/(\d{4})$/.exec(path), socket = room && req.headers.get('upgrade') === 'websocket';
+    if (path === '/') return page(phone);
+    if (path === '/monitor' || (socket && room[1])) {
+      const pass = env.MONITOR_PASSWORD;
+      if (!pass) return new Response('MONITOR_PASSWORD が設定されていません', { status: 503 });
+      const ok = await basicOk(req, pass) || (socket && await cookieOk(req, pass));
+      if (!ok) return new Response('ユーザー名とパスワードが必要です', { status: 401, headers: { 'www-authenticate': 'Basic realm="bingo monitor", charset="UTF-8"', 'cache-control': 'no-store', 'content-type': 'text/plain; charset=utf-8' } });
+      if (!socket) {
+        const until = Date.now() + DAY, res = page(monitor);
+        res.headers.set('set-cookie', `monitor=${until}.${await hmac(pass, 'cookie ' + until)}; Path=/monitor; Max-Age=86400; HttpOnly; SameSite=Strict${url.protocol === 'https:' ? '; Secure' : ''}`);
+        return res;
+      }
+    }
+    if (socket) {
       const from = req.headers.get('origin');
       if (from && new URL(from).host !== url.host) return new Response('forbidden', { status: 403 });
-      return env.ROOM.get(env.ROOM.idFromName(code)).fetch(req);
+      return env.ROOM.get(env.ROOM.idFromName(room[2])).fetch(new Request(room[1] ? 'https://room/monitor' : 'https://room/phone', { headers: { upgrade: 'websocket' } }));
     }
     return new Response('ページが見つかりません', { status: 404 });
   },
@@ -31,11 +60,11 @@ export class Room extends DurableObject {
     super(ctx, env);
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
-  async fetch() {
+  async fetch(req) {
     if (this.ctx.getWebSockets().length >= 40) return new Response('busy', { status: 503 });
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server);
-    server.serializeAttachment({});
+    server.serializeAttachment({ can: new URL(req.url).pathname === '/monitor' });
     return new Response(null, { status: 101, webSocket: client });
   }
   who(ws) { return ws.deserializeAttachment() || {}; }
@@ -51,19 +80,19 @@ export class Room extends DurableObject {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (!m || typeof m !== 'object') return;
     const me = this.who(ws), db = this.ctx.storage;
-    if (m.t === 'host' && typeof m.key === 'string' && m.key.length >= 20 && !me.tok) {
+    if (m.t === 'host' && typeof m.key === 'string' && m.key.length >= 20 && me.can) {
       const key = await db.get('key');
       if (key && key !== m.key) { this.put(ws, { t: 'deny' }); return ws.close(4003, 'deny'); }
       if (!key) await db.put('key', m.key);
       await db.setAlarm(Date.now() + LIFE);
       for (const w of this.ctx.getWebSockets()) if (w !== ws && this.who(w).host) { w.serializeAttachment({}); this.put(w, { t: 'replaced' }); w.close(4000, 'replaced'); }
-      ws.serializeAttachment({ host: true });
+      ws.serializeAttachment({ can: true, host: true });
       this.put(ws, { t: 'ok' });
       this.presence();
       for (const w of this.phones()) this.put(w, { t: 'host', up: true });
       return;
     }
-    if (m.t === 'me' && /^[0-9a-f]{32}$/.test(m.tok) && !me.host) {
+    if (m.t === 'me' && /^[0-9a-f]{32}$/.test(m.tok) && !me.can) {
       if (!(await db.get('key'))) { this.put(ws, { t: 'gone' }); return ws.close(4004, 'gone'); }
       ws.serializeAttachment({ tok: m.tok });
       this.put(ws, { t: 'ok', host: !!this.host(), v: await db.get('v:' + m.tok) });
