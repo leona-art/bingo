@@ -2218,7 +2218,7 @@ const colOpen=(b,c)=>ROW.map(r=>r*N+c).filter(i=>!b[i]);
 function choose(S,c){const h=homeOf(S,S.up[0]),o=mix(colOpen(S.b[h],c)).slice(0,S.left);if(!o.length)return;o.forEach(i=>{S.b[h][i]=1;S.news.push([h,i])});settle(S)}
 function settle(S){S.hit=S.guess!=null&&S.up.includes(S.guess)?1:0;if(S.hit)light(S,S.seeker,S.dbl?2:1);S.dbl=0;S.ph='result';S.win=winners(S)}
 const evDue=(S,o)=>o.ev&&!S.win.length&&S.ph==='result'&&S.round%3===0;
-function happen(S){if(!S.bag)S.bag=['move',...mix(['share','swap','dbl'])];if(!S.bag.length)S.bag=mix(['move','share','swap','dbl']);const e=S.bag.shift(),n=S.seat.length;S.news=[];S.ev={e};S.ph='event';
+function happen(S){if(!S.bag)S.bag=['move',...mix(['share','swap','dbl'])];if(!S.bag.length)S.bag=mix(['move','share','swap','dbl']);const n=S.seat.length;if(n<2)S.bag=[pickOne(['share','dbl'])];const e=S.bag.shift();S.news=[];S.ev={e};S.ph='event';
  if(e==='move')S.seat.unshift(S.seat.pop());
  if(e==='swap'){const [a,b]=mix([...Array(n).keys()]);S.ev.who=[S.seat[a],S.seat[b]];[S.seat[a],S.seat[b]]=[S.seat[b],S.seat[a]]}
  if(e==='share'){const m=Math.min(...S.b.map(lit)),w=S.seat.filter((p,h)=>lit(S.b[h])===m);S.ev.who=w;w.forEach(p=>light(S,p,1))}
@@ -2232,7 +2232,7 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 let KEY='hitosagashi-bingo-1';
 let net=null,S=setup(),T=DEF.map(x=>({...x})),O={pick:true,ev:true,snd:true},H=[],at=0;
 const pack=()=>({S,T,O,H,at});
-function load(d){if(!d||!d.S||!d.S.ph)return false;S=d.S;T=d.T||T;O={...O,...d.O};H=d.H||[];at=d.at||0;if(S.ph==='box')S.open=0;return true}
+function load(d){if(!d||!d.S||!d.S.ph)return false;S=d.S;T=d.T||T;O={...O,...d.O};H=d.H||[];at=d.at||0;if(S.ph==='box')S.open=0;if(S.seat){S.turns=S.turns||[];if(S.ph==='ask')S.ph='raise'}return true}
 function save(){at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch(e){}}
 const push=()=>{H.push(JSON.stringify(S));if(H.length>40)H.shift()};
 const nm=p=>S.temp[p],san=p=>/(さん|くん|君|ちゃん|様|部長|課長|社長|専務|常務|係長|主任)$/.test(nm(p))?esc(nm(p)):esc(nm(p))+'さん';
@@ -2259,7 +2259,7 @@ function render(isNew){fresh=!!isNew;const V=$('village'),old={},set=S.ph==='set
  V.style.setProperty('--n',S.names.length>6?4:S.names.length);V.hidden=S.ph==='box';V.innerHTML=houses();
  if(foc!=null)V.querySelector(`button[data-p="${foc}"]`)?.focus({preventScroll:true});
  let k='',t='',s='',go='',dis=false;
- if(set){k='クリスマスの村へようこそ';t='あかりを4つ並べた人の勝ち';s='表札に名前を入れてください。空いていれば、仮の名前で始まります';go=`この${S.names.length}人で始める`;if(net){[k,t,s]=net.words();dis=S.names.length<2;if(dis)go='参加を待っています'}}
+ if(set){k='クリスマスの村へようこそ';t='あかりを4つ並べた人の勝ち';s='表札に名前を入れてください。空いていれば、仮の名前で始まります';go=`この${S.names.length}人で始める`;if(net){[k,t,s]=net.words();dis=S.names.length<1;if(dis)go='参加を待っています'}}
  else if(S.ph==='box'){const c=S.boxes.filter(x=>x!=null).length;k='最後の勝負';t='当たりの箱は、1つだけ';s=S.open?'':boxFull(S)?'せーの、で開けましょう':`${names([S.tied[c]])}、箱を1つ選んでください`;go='箱を開ける';dis=!boxFull(S)}
  else{k=`${S.round}問目${S.dbl?'（あかり2倍）':''}`;t=esc(S.topic);
  if(S.ph==='choice'){if(rolling?.who)t='お題を選ぶ人は…';else t=net.hand()?`${names([S.seeker])}、お題を選んでください`:`${names([S.seeker])}がお題を選んでいます`;s=rolling?.who||net.hand()?'':'スマホの4つから選ぶか、自分で書いて送ってください';go=rolling?.who?'抽選中':'お題を待っています';dis=true}
@@ -2342,7 +2342,7 @@ net={toks:R.toks,on:[],ws:null,sent:{},up:false,over:false,
  keep(){try{localStorage.setItem(RK,JSON.stringify({...R,toks:this.toks}))}catch(e){}},
  lobby(){return S.names.map((x,i)=>`<div class="house${this.born===i?' born':''}" style="--c:${COL[i]}"><span class="roof">${ROOF}</span><span class="tag ${this.toks[i]?'done':'seek'}">${this.toks[i]?(this.on.includes(this.toks[i])?'参加中':'切断中'):'スマホなし'}</span><span class="wall"><button class="off" data-off="${i}" aria-label="${esc(x)}を外す">外す</button><span class="plate"><input id="nm${i}" data-i="${i}" maxlength="12" autocomplete="off" aria-label="${i+1}人目の名前" value="${esc(x)}"></span></span></div>`).join('')},
  badge(p){return this.toks[p]&&!this.on.includes(this.toks[p])&&S.ph!=='win'?'<span class="lost">切断中</span>':''},
- words(){return ['スマホでQRコードを読み取り、名前と合言葉を入れてください','',S.names.length?`${S.names.length}人が入りました。全員そろったら始めます`:'ここに、入った人の家が建ちます']},
+ words(){return ['スマホでQRコードを読み取り、名前と合言葉を入れてください','',S.names.length?`${S.names.length}人が入りました。何人でも、いつでも始められます`:'ここに、入った人の家が建ちます']},
  hand(){const t=this.toks[S.seeker];return !t||!this.on.includes(t)},
  raise(s,go){if(rolling)return ['どの窓が開くかな？','抽選中'];if(S.show)return [S.up.length?`${names(S.up)}が当てはまりました`:'だれもいませんでした',go];const n=Object.keys(S.ans).length;return ['あなたは当てはまる？ スマホで答えてください',`答えを待たずに進む（${n}/${S.names.length}人）`]},
  view(p){const h=S.ph==='setup'?-1:homeOf(S,p),v={ph:S.ph,name:S.ph==='setup'?S.names[p]:nm(p),n:S.names.length};
