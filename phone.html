@@ -37,7 +37,7 @@ body.win{background:var(--red)}
 .tag.done{background:#2f8a78}.tag.seek{background:#fff;color:var(--ink);border-color:var(--ink)}
 .reach{position:absolute;left:50%;top:15cqi;transform:translateX(-50%);background:var(--ink);color:var(--lamp);font-weight:900;font-size:max(13px,9.5cqi);line-height:1.2;padding:.12em .6em;border-radius:99px;white-space:nowrap}
 .house.up .plate{background:var(--red);color:#fff}
-.house:has(.w.new){z-index:6}#app.long .house:not(.in){filter:brightness(.3)}#app.long #back{filter:brightness(.4)}#back,.house{transition:filter .5s}#line{position:absolute;left:0;bottom:0;height:8px;background:var(--lamp);z-index:8;opacity:0;transition:width .2s linear,opacity .3s}#app:not([data-ph=setup]):not(.menu) #bar{visibility:hidden;padding-block:0;height:28px;min-height:0;overflow:hidden}#app:not([data-ph=setup]) h1{visibility:hidden}.house.sel .plate{background:var(--lamp)}.house.sel{filter:drop-shadow(0 0 14px var(--lamp)) brightness(1.15)}button.house:hover .plate{box-shadow:inset 0 0 0 2cqi var(--lamp)}
+.house:has(.w.new){z-index:6}#app.long .house:not(.in){filter:brightness(.3)}#app.long #back{filter:brightness(.4)}#back,.house{transition:filter .5s}#bMenu{font-size:26px;line-height:1;width:48px;padding:0}#line{position:absolute;left:0;bottom:0;height:8px;background:var(--lamp);z-index:8;opacity:0;transition:width .2s linear,opacity .3s}#app:not([data-ph=setup]):not(.menu) #bar{visibility:hidden;padding-block:0;height:28px;min-height:0;overflow:hidden}#app:not([data-ph=setup]) h1{visibility:hidden}.house.sel .plate{background:var(--lamp)}.house.sel{filter:drop-shadow(0 0 14px var(--lamp)) brightness(1.15)}button.house:hover .plate{box-shadow:inset 0 0 0 2cqi var(--lamp)}
 .house.dim{filter:brightness(.5) saturate(.5)}
 #app[data-ph=choice] #topic{font-size:clamp(26px,min(3.4vw,6.4vh),62px)}#app[data-ph=choice] #say,#app[data-ph=choice] #say+*{margin:0}#app[data-ph=choice] #village{width:min(100% - 32px,var(--n)*28vh)}#app[data-ph=choice] #cands button{min-height:clamp(84px,15vh,190px)}
 .grid{position:relative}.cols{position:absolute;inset:-2cqi;display:grid;grid-template-columns:repeat(4,1fr);gap:1cqi;z-index:3}
@@ -49,7 +49,7 @@ body.win{background:var(--red)}
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),san=n=>/(さん|くん|君|ちゃん|様|部長|課長|社長|専務|常務|係長|主任)$/.test(n)?n:n+'さん';
-const VER='399960bb29',fresher=v=>{if(!v||v===VER)return false;try{if(sessionStorage.getItem('party-bingo-ver')===v)return false;sessionStorage.setItem('party-bingo-ver',v)}catch(e){return false}location.reload();return true};
+const VER='f705d94cdd',fresher=v=>{if(!v||v===VER)return false;try{if(sessionStorage.getItem('party-bingo-ver')===v)return false;sessionStorage.setItem('party-bingo-ver',v)}catch(e){return false}location.reload();return true};
 const K='party-bingo-me',ROOF=`<svg viewBox="0 0 200 54" preserveAspectRatio="none" aria-hidden="true"><path d="M148 6h20v30h-20z" fill="#7b3a33"/><path d="M144 2h28v8h-28z" fill="#fff"/><path d="M0 54 38 10h124l38 44z" fill="#4a2b2a"/><path d="M34 14Q38 4 50 4h100q12 0 16 10l22 26q-10 12-22 2-12 10-24 0-12 12-26 0-12 10-24 0-14 12-28 0-14 10-26 0-14 8-26-2z" fill="#fff"/></svg>`;
 let me=null;const get=s=>{try{return JSON.parse(s.getItem(K))}catch(e){return null}};
 // 同じブラウザの別のタブは、別の人として扱う。開き直したときは、そのタブの人のまま戻る

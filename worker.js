@@ -4,7 +4,7 @@ import { DurableObject } from 'cloudflare:workers';
 import monitor from './monitor.html';
 import phone from './phone.html';
 
-const VERSION = '399960bb29'; // src/build.py が画面の中身から作る
+const VERSION = 'f705d94cdd'; // src/build.py が画面の中身から作る
 
 const page = (html) => new Response(html, { headers: {
   'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store',
